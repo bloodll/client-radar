@@ -92,27 +92,31 @@ details.acc p{margin:8px 0 0;color:var(--mu);font-size:14px}
 <div class="head">
 <div>
 <h1>Клиент-радар</h1>
-<p class="sub">Поиск клиентов для веб-разработчика: где искать, кого записать, что написать.</p>
+<p class="sub">Найди бизнес без сайта, запиши его и напиши ему. Простыми словами: где искать, кого выбрать, что сказать.</p>
 </div>
 <button class="g" id="theme" title="Переключить тему">◐ Авто</button>
 </div>
 <div class="tabs">
-<button class="tab on" data-t="s">1. Поиск</button>
+<button class="tab on" data-t="s">1. Где искать</button>
 <button class="tab" data-t="l">2. Лиды <span id="cnt"></span></button>
-<button class="tab" data-t="t">3. Инструменты</button>
+<button class="tab" data-t="t">3. Проверка сайта</button>
 </div>
 
 <section id="s">
 <div class="card"><b>Категория бизнеса</b><div id="cats"></div></div>
 <div class="card">
 <div class="row">
-<div><label class="l">Ниша</label><input id="niche" placeholder="например: стоматология, барбершоп, автосервис"></div>
+<div><label class="l">Что ищем (ниша)</label><input id="niche" placeholder="например: стоматология, барбершоп, автосервис"></div>
 <div><label class="l">Город</label><input id="city" placeholder="например: Казань"></div>
 </div>
-<p class="muted" style="margin:10px 0 0">Каждая ссылка открывает готовый поиск. Ищем тех, у кого сайта нет или он слабый: это самые тёплые клиенты. Ниша и город запоминаются.</p>
+<p class="muted" style="margin:10px 0 0">Впиши нишу и город — все ссылки ниже соберутся сами. Ниша и город запомнятся.</p>
 </div>
+<div class="card"><b>Почему в картах показываются все подряд</b>
+<p class="muted" style="margin:6px 0 0">В Яндекс.Картах, Google и 2ГИС <b>нет фильтра «без сайта»</b> — они показывают все компании по твоему слову, иногда с соседними категориями. Это не ошибка, так устроены карты.</p>
+<p class="muted" style="margin:6px 0 0"><b>Как за 1 секунду понять, что сайта нет:</b> в карточке нет кнопки «Сайт», нет строки «Сайт» и нет ссылки на него. Такой бизнес — твой клиент. Жми у него «+ лид».</p>
+<p class="muted" style="margin:6px 0 0">А проверить, что сайт есть, но плохой, можно на вкладке <b>«3. Проверка сайта»</b>: вставил адрес — получил вердикт и контакты.</p></div>
 <div class="card">
-<div class="src"><div><b>Пакетный поиск</b><p>Открою все источники по этой нише в новых вкладках. Браузер может спросить разрешение на всплывающие окна — разреши.</p></div></div>
+<div class="src"><div><b>Пакетный поиск</b><p>Открою все источники сразу в новых вкладках. Браузер может спросить разрешение на всплывающие окна — разреши.</p></div></div>
 <div class="acts"><button class="b" id="openAll">Открыть все ↗</button><button class="g" id="copyAll">Скопировать ссылки</button><span class="muted" id="allMsg"></span></div>
 </div>
 <div id="srcs"></div>
@@ -135,13 +139,14 @@ details.acc p{margin:8px 0 0;color:var(--mu);font-size:14px}
 <div class="stats" id="stats"></div>
 <div class="card" id="funnelCard"></div>
 <div class="card">
+<p class="muted" style="margin:0 0 10px"><b>Лид</b> — это найденный бизнес, который может стать клиентом. Впиши что знаешь, остальное допишешь позже в карточке.</p>
 <div class="row">
 <div><label class="l">Название бизнеса *</label><input id="f-name" placeholder="например: Стоматология «Улыбка»"></div>
 <div><label class="l">Контакт (тел., Telegram, почта)</label><input id="f-contact"></div>
 <div><label class="l">Сайт (если есть)</label><input id="f-site"></div>
 <div><label class="l">Ниша</label><input id="f-niche"></div>
 <div><label class="l">Источник</label><input id="f-source" list="srclist" placeholder="Карты, 2ГИС, Авито, чат…"></div>
-<div><label class="l">Потенциал, ₽</label><input id="f-value" type="number" min="0" step="1000" placeholder="0"></div>
+<div><label class="l">Сколько можно заработать, ₽</label><input id="f-value" type="number" min="0" step="1000" placeholder="0"></div>
 <div><label class="l">Написать снова</label><input id="f-fu" type="date"></div>
 <div><label class="l">Заметка</label><input id="f-note"></div>
 </div>
@@ -481,7 +486,7 @@ function contactLinks(l){
  const em=c.match(/[\w.+-]+@[\w-]+\.[\w.-]+/);
  const url=c.match(/https?:\/\/[^\s,;]+/);
  const ph=c.replace(/\D/g,"");
- let tg=null;if(!em){const m=c.match(/(?:t\.me\/|(?:^|[^\w.])@)([A-Za-z0-9_]{4,})/);if(m)tg=m}
+ let tg=null;const tmm=c.match(/(?:t\.me\/|(?:^|[\s,;(])@)([A-Za-z0-9_]{4,})/);if(tmm)tg=tmm;
  if(url)out.push('<a class="a-btn" target="_blank" rel="noopener" href="'+esc(url[0])+'">Ссылка ↗</a>');
  if(em)out.push('<a class="a-btn" href="mailto:'+esc(em[0])+'">Почта</a>');
  if(tg)out.push('<a class="a-btn" target="_blank" rel="noopener" href="https://t.me/'+esc(tg[1])+'">Telegram ↗</a>');
@@ -498,21 +503,23 @@ function detail(l){
   '<div><label class="l">Сайт</label><input data-f="site" value="'+esc(l.site)+'"></div>'+
   '<div><label class="l">Ниша</label><input data-f="niche" value="'+esc(l.niche)+'"></div>'+
   '<div><label class="l">Источник</label><input data-f="source" value="'+esc(l.source)+'"></div>'+
-  '<div><label class="l">Потенциал, ₽</label><input data-f="value" type="number" min="0" step="1000" value="'+(Number(l.value)||"")+'"></div>'+
+  '<div><label class="l">Сколько можно заработать, ₽</label><input data-f="value" type="number" min="0" step="1000" value="'+(Number(l.value)||"")+'"></div>'+
   '<div><label class="l">Написать снова</label><input data-f="fu" type="date" value="'+esc(l.fu)+'"></div>'+
   '<div><label class="l">Заметка</label><input data-f="note" value="'+esc(l.note)+'"></div>'+
-  '</div><h4>Проблемы сайта</h4><div class="chips">'+
+  '</div><h4>Что не так с сайтом</h4><div class="chips">'+
   Object.keys(PROBS).map(k=>'<label class="'+(l.probs.indexOf(k)>=0?"on":"")+'"><input type="checkbox" data-p="'+k+'"'+(l.probs.indexOf(k)>=0?" checked":"")+'>'+esc(PROBS[k][0])+'</label>').join("")+
   '</div><div class="acts"><button class="b" data-a="save" data-id="'+idStr+'">Сохранить</button>'+
   '<button class="g" data-a="more" data-id="'+idStr+'">Свернуть</button></div></div>'+
-  '<div><h4>Касания</h4><div class="acts" style="margin-top:0">'+
+  '<div><h4>Переписка и звонки</h4><div class="acts" style="margin-top:0">'+
   '<button class="g" data-a="plan" data-id="'+idStr+'" data-n="3">Через 3 дня</button>'+
   '<button class="g" data-a="plan" data-id="'+idStr+'" data-n="7">Через 7</button>'+
   '<button class="g" data-a="plan" data-id="'+idStr+'" data-n="14">Через 14</button>'+
   '<button class="g" data-a="plan" data-id="'+idStr+'" data-n="0">Сбросить</button></div>'+
   '<div class="row" style="margin-top:8px"><input data-h placeholder="Что записать в историю: «перезвонил, просил КП»"><button class="g" data-a="hadd" data-id="'+idStr+'" style="flex:0 0 auto">Записать</button></div>'+
   '<ul class="hist">'+((l.history||[]).slice(0,60).map(h=>'<li><span class="t">'+dtt(h.t)+'</span>'+esc(h.v)+'</li>').join("")||'<li class="muted">Пока пусто</li>')+'</ul>'+
-  '<div class="acts"><button class="g" data-a="ps" data-id="'+idStr+'">PageSpeed ↗</button>'+
+  '<div class="acts"><button class="g" data-a="check" data-id="'+idStr+'">Проверить сайт</button>'+
+  '<button class="g" data-a="contacts" data-id="'+idStr+'">Где контакты</button>'+
+  '<button class="g" data-a="ps" data-id="'+idStr+'">PageSpeed ↗</button>'+
   '<button class="g" data-a="audit" data-id="'+idStr+'">Аудит → в лид</button>'+
   '<button class="g danger" data-a="del" data-id="'+idStr+'">Удалить</button></div></div></div>';
 }
@@ -527,7 +534,7 @@ function leadCard(l){
   (meta?'<div class="muted">'+meta+'</div>':"")+
   (l.note?'<div class="muted">'+esc(l.note)+'</div>':"")+
   (l.fu?'<div class="muted fu'+(due?" due":"")+'">Написать снова: '+esc(l.fu)+'</div>':"")+
-  (Number(l.value)?'<div class="muted">Потенциал: '+fmtN(l.value)+' ₽</div>':"")+
+  (Number(l.value)?'<div class="muted">Сумма: '+fmtN(l.value)+' ₽</div>':"")+
   '</div><select data-st="'+idStr+'" style="width:150px;flex:0 0 auto">'+
   Object.keys(ST).map(k=>'<option value="'+k+'"'+(k===l.st?" selected":"")+'>'+esc(ST[k])+'</option>').join("")+
   '</select></div>'+
@@ -550,11 +557,11 @@ function renderLeads(){
  const replied=by("reply")+by("deal"),deals=by("deal");
  const pot=leads.filter(l=>l.st!=="dead"&&l.st!=="deal").reduce((a,l)=>a+(Number(l.value)||0),0);
  const pct=(a,b)=>b?Math.round(a/b*100)+"%":"—";
- $("#funnelCard").innerHTML='<b>Воронка</b><p class="muted" style="margin:6px 0 0">'+
-  "Дошли до контакта: "+pct(contacted,leads.length)+" ("+contacted+"/"+leads.length+") · "+
-  "Ответили: "+pct(replied,contacted)+" · "+
-  "Сделки: "+pct(deals,replied)+
-  (pot?" · <span class='hot'>Потенциал: "+fmtN(pot)+" ₽</span>":"")+"</p>";
+ $("#funnelCard").innerHTML='<b>Сколько дошло до денег</b><p class="muted" style="margin:6px 0 0">'+
+  "Написал кому-то: "+contacted+" из "+leads.length+" ("+pct(contacted,leads.length)+") · "+
+  "ответили: "+replied+" ("+pct(replied,contacted)+") · "+
+  "сделок: "+deals+" ("+pct(deals,replied)+")"+
+  (pot?" · <span class='hot'>в работе на "+fmtN(pot)+" ₽</span>":"")+"</p>";
 
  let shown=leads.filter(l=>{
   if(f==="all")return true;
@@ -600,6 +607,20 @@ $("#list").addEventListener("click",async e=>{
  if(a==="ps"){
   if(!l.site){toast("У лида нет сайта");return}
   window.open("https://pagespeed.web.dev/analysis?url="+encodeURIComponent(siteUrl(l.site)),"_blank");return;
+ }
+ if(a==="check"){
+  if(!l.site){toast("У лида нет сайта — впиши адрес в карточке");return}
+  goTab("t");
+  const inp=$("#chkUrl");if(inp)inp.value=l.site;
+  runCheck(siteUrl(l.site));
+  return;
+ }
+ if(a==="contacts"){
+  goTab("t");
+  const cn=$("#cName");
+  if(cn){cn.value=l.name;const cc=$("#cCity");if(cc)cc.value=ui.city||"";renderContacts()}
+  const card=$("#contactsCard");if(card&&card.scrollIntoView)card.scrollIntoView({behavior:"smooth",block:"start"});
+  return;
  }
  if(a==="del"){
   if(!confirm("Удалить лид «"+l.name+"»? Действие необратимо."))return;
@@ -665,11 +686,12 @@ $("#exp").onclick=()=>{
 };
 
 /* ================= tabs / categories ================= */
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
- document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));
- ["s","l","t"].forEach(k=>$("#"+k).classList.toggle("hide",b.dataset.t!==k));
- if(b.dataset.t==="t")fillAuditLeads();
-});
+function goTab(k){
+ document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.dataset.t===k));
+ ["s","l","t"].forEach(x=>$("#"+x).classList.toggle("hide",x!==k));
+ if(k==="t"){fillAuditLeads();renderContacts()}
+}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>goTab(b.dataset.t));
 const CATS=[
 ["Красота",["Салон красоты|онлайн-запись, цены и галерея работ","Парикмахерская|онлайн-запись к мастерам и фото работ до и после","Барбершоп|онлайн-запись и каталог мастеров","Маникюр|запись и портфолио работ","Косметология|описание процедур и запись на консультацию","Массаж и SPA|онлайн-запись и подарочные сертификаты","Тату-студия|портфолио и форма заявки на эскиз"]],
 ["Здоровье и спорт",["Стоматология|запись на приём, цены и врачи","Ветеринарная клиника|запись и описание услуг","Психолог|страница специалиста и запись на консультацию","Фитнес-клуб|расписание занятий и онлайн-запись","Студия йоги|расписание и покупка абонемента"]],
@@ -719,12 +741,183 @@ const OBJ=[
 ["«А какие гарантии?»","Гарантия — поэтапная оплата: платите после того, как посмотрели результат по этапу. Плюс две недели бесплатных правок после запуска и договор, где прописаны сроки и объём."]
 ];
 function opts(o){return Object.keys(o).map(k=>'<option>'+esc(k)+'</option>').join("")}
+/* ===== проверка сайта и контактов ===== */
+const PROXIES=[
+ u=>u,
+ u=>"https://api.allorigins.win/raw?url="+encodeURIComponent(u),
+ u=>"https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(u),
+ u=>"https://corsproxy.io/?url="+encodeURIComponent(u)
+];
+const CONTACT_SRC=[
+ ["2ГИС","телефон и адрес в карточке",(q,c)=>"https://2gis.ru/search/"+encodeURIComponent(q+(c?" "+c:""))],
+ ["Яндекс Карты","телефон в карточке",(q,c)=>"https://yandex.ru/maps/?text="+encodeURIComponent(q+(c?" "+c:""))],
+ ["Google: телефон и почта","поиск по названию",(q,c)=>G('"'+q+'"'+(c?" "+c:"")+' (телефон OR почта OR контакты)')],
+ ["VK","группа и сообщения",(q,c)=>G('site:vk.com "'+q+'"'+(c?" "+c:""))],
+ ["Instagram","профиль и директ",(q,c)=>G('site:instagram.com "'+q+'"'+(c?" "+c:""))],
+ ["Авито","профиль продавца",(q,c)=>G('site:avito.ru "'+q+'"'+(c?" "+c:""))],
+ ["Zoon и Flamp","телефон в отзывах",(q,c)=>G('(site:zoon.ru OR site:flamp.ru) "'+q+'"'+(c?" "+c:""))],
+ ["Rusprofile","ИНН, директор, телефон",(q,c)=>G('site:rusprofile.ru "'+q+'"'+(c?" "+c:""))],
+ ["hh.ru","вакансии, телефон в объявлении",(q,c)=>G('site:hh.ru "'+q+'"'+(c?" "+c:""))],
+ ["Страница «Контакты»","если сайт уже известен",(q,c)=>G('"'+q+'"'+(c?" "+c:"")+' "контакты"')]
+];
+function uniq(arr){
+ const seen={},out=[];
+ (arr||[]).forEach(x=>{if(x&&!seen[x]){seen[x]=1;out.push(x)}});
+ return out;
+}
+function normPhone(p){
+ let d=String(p||"").replace(/\D/g,"");
+ if(d.length===11&&(d[0]==="7"||d[0]==="8"))d="7"+d.slice(1);
+ else if(d.length===10)d="7"+d;
+ else return "";
+ return "+7 "+d.slice(1,4)+" "+d.slice(4,7)+"-"+d.slice(7,9)+"-"+d.slice(9,11);
+}
+function extractContacts(text){
+ const s=String(text||"");
+ const plain=s.replace(/<script[\s\S]*?<\/script>/gi," ").replace(/<style[\s\S]*?<\/style>/gi," ")
+  .replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&");
+ const telHrefs=(s.match(/tel:[+0-9()\-\s]{7,20}/gi)||[]).map(x=>x.replace(/^tel:/i,""));
+ const rawPhones=plain.match(/(?:\+7|8)[\s\-()]*\d{3}[\s\-()]*\d{3}[\s\-]*\d{2}[\s\-]*\d{2}/g)||[];
+ const phones=uniq(telHrefs.concat(rawPhones).map(normPhone)).slice(0,6);
+ const emails=uniq((s.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g)||[])
+  .map(e=>e.replace(/[.,;:]+$/,""))
+  .filter(e=>!/\.(png|jpe?g|gif|svg|webp|css|js|woff2?|ttf|ico|map)$/i.test(e))).slice(0,6);
+ const tg=uniq((s.match(/t\.me\/([A-Za-z0-9_]{4,})/gi)||[]).map(x=>"@"+x.replace(/^t\.me\//i,"").toLowerCase())).slice(0,4);
+ const wa=uniq((s.match(/wa\.me\/(\d{10,15})/gi)||[]).map(x=>normPhone(x.replace(/^wa\.me\//i,"")))).slice(0,4);
+ const vk=uniq((s.match(/vk\.com\/([A-Za-z0-9_.]{2,})/gi)||[]).map(x=>x.replace(/^vk\.com\//i,"").replace(/\/$/,"")))
+  .filter(x=>!/^(share|widget|away|feed|dev|api|js|app)/i.test(x)).map(x=>"vk.com/"+x).slice(0,4);
+ const ig=uniq((s.match(/instagram\.com\/([A-Za-z0-9_.]{2,})/gi)||[]).map(x=>"@"+x.replace(/^instagram\.com\//i,"").replace(/\/$/,""))).slice(0,4);
+ return {phones:phones,emails:emails,tg:tg,wa:wa,vk:vk,ig:ig};
+}
+function analyzeSite(html,url){
+ const low=String(html||"").toLowerCase();
+ const nowY=new Date().getFullYear();
+ const res={url:url,probs:[],platform:"",year:0,size:String(html||"").length,
+  mobile:false,hasForm:false,hasMetric:false,wip:false,title:"",desc:""};
+ const PLAT=[["Tilda",/tildacdn|tilda\.ws|tilda\.cc/],["Wix",/wixstatic|wix\.com/],["1С-Битрикс",/bitrix/],["WordPress",/wp-content|wp-includes/],["Joomla",/joomla/],["Nethouse",/nethouse/],["uCoz",/ucoz\./],["Google Sites",/business\.site|sites\.google\.com/],["Taplink",/taplink/],["Readymag",/readymag/]];
+ PLAT.forEach(p=>{if(!res.platform&&p[1].test(low))res.platform=p[0]});
+ res.mobile=/<meta[^>]*name=["']?viewport/i.test(html);
+ res.hasForm=/<form[\s>]|type=["']?submit/i.test(low);
+ res.hasMetric=/mc\.yandex\.ru|metrika|googletagmanager|google-analytics|gtag\(/i.test(low);
+ if(!/^https:/i.test(url))res.probs.push("nossl");
+ if(!res.mobile)res.probs.push("mobile");
+ if(!res.hasForm)res.probs.push("noform");
+ const ys=(html.match(/(?:©|&copy;|\(c\)|copyright)[^0-9]{0,25}((?:19|20)\d{2})/gi)||[])
+  .map(x=>(x.match(/((?:19|20)\d{2})/)||[])[1]).map(Number).filter(y=>y>=1995&&y<=nowY+1);
+ if(ys.length){res.year=Math.max.apply(null,ys);if(res.year<=nowY-3)res.probs.push("old")}
+ const scripts=(low.match(/<script/g)||[]).length;
+ if(res.size>500000||scripts>40)res.probs.push("slow");
+ if(/в разработке|under construction|домен продается|domain is for sale/i.test(html))res.wip=true;
+ res.contacts=extractContacts(html);
+ const tm=html.match(/<title[^>]*>([\s\S]{1,200}?)<\/title>/i);
+ res.title=tm?tm[1].replace(/\s+/g," ").trim():"";
+ const dm=html.match(/<meta[^>]+name=["']?description["']?[^>]*content=["']([^"']{0,300})/i);
+ res.desc=dm?dm[1].replace(/\s+/g," ").trim():"";
+ res.probs=uniq(res.probs);
+ return res;
+}
+async function loadSite(u){
+ for(let i=0;i<PROXIES.length;i++){
+  try{
+   const ctrl=new AbortController();
+   const to=setTimeout(()=>ctrl.abort(),15000);
+   const r=await fetch(PROXIES[i](u),{signal:ctrl.signal,redirect:"follow"});
+   clearTimeout(to);
+   if(!r.ok)continue;
+   const t=await r.text();
+   if(t&&t.length>120)return t;
+  }catch(err){}
+ }
+ return null;
+}
+let chk={url:"",res:null};
+async function runCheck(u){
+ const btn=$("#chkGo"),msg=$("#chkMsg");
+ if(btn)btn.disabled=true;
+ if(msg)msg.textContent="Загружаю сайт… до 15 секунд";
+ chk={url:u,res:null};
+ const html=await loadSite(u);
+ if(btn)btn.disabled=false;
+ if(!html){
+  chk.res={url:u,probs:["nosite"],dead:true,contacts:{phones:[],emails:[],tg:[],wa:[],vk:[],ig:[]},title:"",size:0,mobile:false,hasForm:false,hasMetric:false};
+  if(msg)msg.textContent="Сайт не открылся: возможно, его нет, он лежит, или мешает прокси. Проверь вручную в браузере.";
+ }else{
+  chk.res=analyzeSite(html,u);
+  if(msg)msg.textContent="Готово — смотри результат ниже.";
+ }
+ renderCheck();
+}
+function renderCheck(){
+ const el=$("#chkResult");
+ if(!el)return;
+ const res=chk.res;
+ if(!res){el.innerHTML="";return}
+ const c=res.contacts||{phones:[],emails:[],tg:[],wa:[],vk:[],ig:[]};
+ const probs=res.probs||[];
+ const hasSite=!!chk.url;
+ const hot=probs.length>=3;
+ let badge="";
+ if(res.dead)badge='<span class="badge hot-b">сайт не открылся</span>';
+ else if(probs.length)badge='<span class="badge '+(hot?"hot-b":"due-b")+'">'+(hot?"слабый сайт":"есть замечания")+'</span>';
+ else if(hasSite)badge='<span class="badge">выглядит нормально</span>';
+ const facts=[];
+ if(res.platform)facts.push("сделан на "+res.platform);
+ if(res.wip)facts.push("похоже, сайт в разработке");
+ if(res.year)facts.push("год в подвале: "+res.year);
+ if(res.size&&hasSite)facts.push("страница: "+Math.round(res.size/1024)+" КБ");
+ if(hasSite)facts.push(res.mobile?"для телефона: да":"для телефона: НЕТ");
+ if(hasSite)facts.push(res.hasForm?"форма заявки: есть":"формы заявки нет");
+ if(hasSite)facts.push(res.hasMetric?"счётчик аналитики: есть":"счётчика аналитики нет");
+ const rows=[];
+ const add=(l,a)=>{if(a&&a.length)rows.push('<div class="muted"><b style="color:var(--tx)">'+l+':</b> '+a.map(esc).join(" · ")+'</div>')};
+ add("Телефоны",c.phones);add("Почта",c.emails);add("Telegram",c.tg);add("WhatsApp",c.wa);add("VK",c.vk);add("Instagram",c.ig);
+ const guess=String(res.title||"").split(/[|—–]/)[0].trim();
+ let html='<div class="card" style="margin-top:10px">'+
+  '<div class="lead-h"><div class="lead-t"><b>'+esc(chk.url||"Текст")+'</b>'+badge+
+  (res.title?'<div class="muted">'+esc(res.title)+'</div>':"")+
+  (facts.length?'<div class="muted">'+esc(facts.join(" · "))+'</div>':"")+
+  '</div></div>';
+ if(hasSite&&probs.length){
+  html+='<h4>Что не так (галочки можно снять)</h4><div class="chips">'+Object.keys(PROBS).map(k=>'<label class="'+(probs.indexOf(k)>=0?"on":"")+'"><input type="checkbox" data-p="'+k+'"'+(probs.indexOf(k)>=0?" checked":"")+'>'+esc(PROBS[k][0])+'</label>').join("")+'</div>';
+ }
+ if(rows.length)html+='<h4>Контакты</h4>'+rows.join("");
+ html+='<h4>Записать в лиды</h4><div class="row"><div><label class="l">Название</label><input id="chkName" value="'+esc(guess)+'"></div></div>'+
+  '<div class="acts"><button class="b" data-chk="mk">Создать лид</button>'+
+  (rows.length?'<button class="g" data-chk="copy">Копировать контакты</button>':"")+
+  (hasSite?'<button class="g" data-chk="open">Открыть сайт ↗</button><button class="g" data-chk="ps">PageSpeed ↗</button><button class="g" data-chk="ssl">SSL ↗</button>':"")+
+  '</div></div>';
+ el.innerHTML=html;
+ if(el.scrollIntoView)el.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderContacts(){
+ const box=$("#cList");
+ if(!box)return;
+ const q=($("#cName").value||"").trim(),city=($("#cCity").value||"").trim();
+ if(!q){box.innerHTML='<p class="muted">Впиши название бизнеса или нишу — появятся ссылки туда, где обычно лежат телефоны и почты.</p>';return}
+ box.innerHTML=CONTACT_SRC.map(s=>'<div class="card src" style="margin:0 0 6px"><div><b>'+esc(s[0])+'</b><p>'+esc(s[1])+'</p></div><a class="go" target="_blank" rel="noopener" href="'+esc(s[2](q,city))+'">Открыть ↗</a></div>').join("");
+}
+function chkCards(){
+ return '<div class="card"><b>Проверить сайт и найти контакты</b>'+
+ '<p class="muted" style="margin:6px 0 8px">Вставь адрес сайта — покажу, слабый он или нормальный, и вытащу телефоны, почту, Telegram. Сайт загружается через открытый прокси, так что нужен интернет.</p>'+
+ '<div class="row"><input id="chkUrl" placeholder="site.ru" style="flex:1 1 240px"><button class="b" id="chkGo" style="flex:0 0 auto">Проверить</button></div>'+
+ '<p class="muted" id="chkMsg" style="margin:8px 0 0"></p>'+
+ '<details class="acc" style="margin-top:10px"><summary>Или вставь текст — разберу контакты</summary>'+
+ '<p class="muted">Скопируй текст карточки из карт или страницу сайта — найду телефоны, почту, мессенджеры. Работает без интернета.</p>'+
+ '<textarea id="chkText" style="min-height:90px" placeholder="Вставь сюда текст: «Стоматология Улыбка, +7 999 123-45-67, info@mail.ru…»"></textarea>'+
+ '<div class="acts"><button class="g" id="chkParse">Разобрать текст</button></div></details>'+
+ '<div id="chkResult"></div></div>'+
+ '<div class="card" id="contactsCard"><b>Где искать контакты</b>'+
+ '<p class="muted" style="margin:6px 0 8px">Впиши название или нишу — получишь ссылки туда, где обычно лежат телефон, почта и мессенджеры.</p>'+
+ '<div class="row"><div><label class="l">Название или ниша</label><input id="cName" placeholder="Стоматология «Улыбка»"></div>'+
+ '<div><label class="l">Город</label><input id="cCity" placeholder="Казань"></div></div>'+
+ '<div id="cList" style="margin-top:10px"></div></div>';
+}
 function buildTools(){
- $("#tools").innerHTML=
+ $("#tools").innerHTML=chkCards()+
  '<div class="card"><b>Быстрые проверки сайта</b><p class="muted">Вставь адрес и открой нужный отчёт: скорость на телефоне, сертификат, возраст домена, на чём сделан сайт.</p>'+
  '<input id="cu" placeholder="site.ru" style="margin-top:8px"><div class="acts">'+
  CHK.map((c,i)=>'<button class="g" data-ck="'+i+'">'+esc(c[0])+' ↗</button>').join("")+'</div></div>'+
- '<div class="card"><b>Аудит сайта: чек-лист</b><div id="aud">'+
+ '<div class="card"><b>Проверка сайта по пунктам</b><div id="aud">'+
  AUD.map((a,i)=>'<label class="ck"><input type="checkbox" data-ai="'+i+'">'+esc(a)+'</label>').join("")+
  '</div><p id="audr" class="hot"></p>'+
  '<div class="row" style="margin-top:8px"><select id="audLead"><option value="">— выбери лида —</option></select><button class="g" id="audTo" style="flex:0 0 auto">Записать в лид</button></div>'+
@@ -779,6 +972,7 @@ function auditToLead(l,checked){
  return true;
 }
 buildTools();
+renderContacts();
 $("#ct").onchange=$("#cs").onchange=$("#csm").onchange=$("#cm").oninput=calc;
 $("#tools").addEventListener("change",e=>{
  if(e.target.closest("#aud")){aud();return}
@@ -786,7 +980,24 @@ $("#tools").addEventListener("change",e=>{
 });
 $("#ce").addEventListener("change",calc);
 $("#cm").addEventListener("input",calc);
-$("#tools").addEventListener("click",e=>{
+$("#tools").addEventListener("click",async e=>{
+ if(e.target.id==="chkGo"){
+  const v=$("#chkUrl").value.trim();
+  if(!v){toast("Вставь адрес сайта");$("#chkUrl").focus();return}
+  await runCheck(siteUrl(v));
+  return;
+ }
+ if(e.target.id==="chkParse"){
+  const t=$("#chkText").value.trim();
+  if(!t){toast("Вставь текст");$("#chkText").focus();return}
+  const c=extractContacts(t);
+  const n=c.phones.length+c.emails.length+c.tg.length+c.wa.length+c.vk.length+c.ig.length;
+  chk={url:"",res:{probs:[],contacts:c,title:"",size:0,mobile:false,hasForm:false,hasMetric:false}};
+  const msg=$("#chkMsg");
+  if(msg)msg.textContent=n?("Нашёл контактов: "+n):"Контактов не нашёл — вставь больше текста";
+  renderCheck();
+  return;
+ }
  const ck=e.target.closest("[data-ck]");
  if(ck){
   let u=$("#cu").value.trim();
@@ -819,6 +1030,41 @@ $("#tools").addEventListener("click",e=>{
   if(!confirm("Точно? Это необратимо."))return;
   leads=[];saveLeads();renderLeads();fillAuditLeads();info();toast("Все лиды удалены");return;
  }
+});
+$("#chkResult").addEventListener("click",async e=>{
+ const b=e.target.closest("[data-chk]");
+ if(!b)return;
+ const act=b.dataset.chk,res=chk.res||{},c=res.contacts||{};
+ if(act==="copy"){
+  const lines=[];
+  const push=(l,a)=>{if(a&&a.length)lines.push(l+": "+a.join(", "))};
+  push("Телефоны",c.phones);push("Почта",c.emails);push("Telegram",c.tg);push("WhatsApp",c.wa);push("VK",c.vk);push("Instagram",c.ig);
+  const ok=await copyText(lines.join("\n"));
+  toast(ok?"Контакты скопированы":"Не удалось скопировать");
+  return;
+ }
+ if(act==="open"&&chk.url){window.open(chk.url,"_blank");return}
+ if(act==="ps"&&chk.url){window.open("https://pagespeed.web.dev/analysis?url="+encodeURIComponent(chk.url),"_blank");return}
+ if(act==="ssl"&&chk.url){window.open("https://www.ssllabs.com/ssltest/analyze.html?d="+dom(chk.url),"_blank");return}
+ if(act==="mk"){
+  const nameEl=$("#chkName");
+  const name=(nameEl&&nameEl.value.trim())||res.title||"Без названия";
+  const probs=$$("#chkResult [data-p]:checked").map(i=>i.dataset.p);
+  const contact=[].concat(c.phones||[],c.tg||[],c.emails||[]).slice(0,3).join(", ");
+  const note=[];
+  const push=(l,a)=>{if(a&&a.length)note.push(l+": "+a.join(", "))};
+  push("Тел.",c.phones);push("Почта",c.emails);push("VK",c.vk);push("IG",c.ig);
+  const o={name:name,site:chk.url||"",contact:contact,probs:probs,niche:ui.niche,source:"Проверка сайта",note:note.join(" · "),st:"new"};
+  const d=findDup(o);
+  if(d&&!confirm("Похожий лид уже есть: «"+d.name+"». Добавить всё равно?"))return;
+  addLead(o);
+  toast("Лид создан — смотри вкладку «Лиды»");
+  goTab("l");
+  return;
+ }
+});
+$("#tools").addEventListener("input",e=>{
+ if(e.target.id==="cName"||e.target.id==="cCity")renderContacts();
 });
 $("#impFile").onchange=e=>{
  const f=e.target.files&&e.target.files[0];if(!f)return;
