@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Клиент-радар</title>
+<meta name="theme-color" content="#2f6f4f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Клиент-радар">
+<meta name="description" content="Клиент-радар: поиск клиентов для веб-разработчика — где искать, кого записать, что написать.">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--tx:#1c1b18;--mu:#6b6860;--bd:#e3e0d8;--ac:#2f6f4f;--acx:#fff;--hot:#c2410c;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141412;--card:#1e1d1a;--tx:#ecebe6;--mu:#9a978e;--bd:#33312c;--ac:#5fb487;--acx:#0f1a14;--hot:#fb923c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141412;--card:#1e1d1a;--tx:#ecebe6;--mu:#9a978e;--bd:#33312c;--ac:#5fb487;--acx:#0f1a14;--hot:#fb923c;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 80px}
+h1{font-size:24px;margin:0 0 2px}
+.sub{color:var(--mu);margin:0 0 14px}
+.head{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+.tabs{display:flex;gap:6px;margin-bottom:16px;border-bottom:1px solid var(--bd);overflow-x:auto}
+.tab{background:none;border:0;color:var(--mu);padding:10px 14px;font:inherit;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab.on{color:var(--tx);border-color:var(--ac);font-weight:600}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 180px}
+input,select,textarea{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:9px 10px;font:inherit}
+textarea{min-height:130px;resize:vertical}
+label.l{font-size:12px;color:var(--mu);display:block;margin-bottom:3px}
+button.b{background:var(--ac);color:var(--acx);border:0;border-radius:8px;padding:9px 14px;font:inherit;cursor:pointer;font-weight:600}
+button.g,.a-btn{background:none;color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer;font-size:13px;display:inline-block;text-decoration:none}
+button.g:hover,.a-btn:hover{border-color:var(--ac)}
+button.danger{color:var(--hot);border-color:var(--hot)}
+a.go{color:var(--ac);text-decoration:none;font-weight:600;white-space:nowrap}
+h3{margin:18px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
+h4{margin:10px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
+.src{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.src p{margin:2px 0 0;color:var(--mu);font-size:13px}
+.src .acts{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips label{font-size:13px;border:1px solid var(--bd);border-radius:99px;padding:3px 10px;cursor:pointer;display:flex;gap:5px;align-items:center}
+.chips label.on{border-color:var(--ac);color:var(--ac)}
+.chips input{width:auto}
+.hot{color:var(--hot);font-weight:600;font-size:13px}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:6px 12px;font-size:13px;color:var(--mu)}
+.stat b{color:var(--tx);font-size:16px;margin-right:4px}
+.lead-h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:flex-start}
+.lead-t{min-width:0}
+.lead-t b{font-size:16px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.muted{color:var(--mu);font-size:13px}
+a.g{text-decoration:none;display:inline-block;color:var(--tx)}
+.cg{margin:10px 0 4px;font-size:12px;color:var(--mu)}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:99px;padding:4px 11px;font:inherit;font-size:13px;cursor:pointer}
+.pill.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.ck{display:flex;gap:8px;align-items:flex-start;padding:3px 0}
+.ck input{width:auto;margin-top:5px}
+.hide{display:none}
+.badge{display:inline-block;font-size:11px;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:middle;border:1px solid var(--bd);color:var(--mu)}
+.badge.hot-b{color:var(--hot);border-color:var(--hot)}
+.badge.due-b{color:var(--ac);border-color:var(--ac)}
+.fu.due{color:var(--hot)}
+.det{margin-top:10px;border-top:1px solid var(--bd);padding-top:8px}
+.det .row{gap:8px}
+.det .row>*{flex:1 1 150px}
+.det-grid{display:grid;gap:16px}
+@media(min-width:760px){.det-grid{grid-template-columns:1fr 1fr}}
+.hist{list-style:none;margin:8px 0 0;padding:0;max-height:210px;overflow:auto;border:1px solid var(--bd);border-radius:8px;background:var(--bg)}
+.hist li{font-size:13px;padding:5px 9px;border-bottom:1px dashed var(--bd)}
+.hist li:last-child{border-bottom:0}
+.hist .t{color:var(--mu);font-size:11px;display:block}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:13px;z-index:90;opacity:0;transition:opacity .18s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+details.acc{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:var(--card)}
+details.acc summary{cursor:pointer;font-weight:600;list-style:none}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary:before{content:"▸ ";color:var(--mu)}
+details.acc[open] summary:before{content:"▾ "}
+details.acc p{margin:8px 0 0;color:var(--mu);font-size:14px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.filters>*{flex:1 1 150px}
+.filters .g,.filters .b{flex:0 0 auto}
+.mono{font-variant-numeric:tabular-nums}
+@media print{.tabs,.acts,button{display:none!important}.wrap{max-width:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="head">
+<div>
+<h1>Клиент-радар</h1>
+<p class="sub">Поиск клиентов для веб-разработчика: где искать, кого записать, что написать.</p>
+</div>
+<button class="g" id="theme" title="Переключить тему">◐ Авто</button>
+</div>
+<div class="tabs">
+<button class="tab on" data-t="s">1. Поиск</button>
+<button class="tab" data-t="l">2. Лиды <span id="cnt"></span></button>
+<button class="tab" data-t="t">3. Инструменты</button>
+</div>
+
+<section id="s">
+<div class="card"><b>Категория бизнеса</b><div id="cats"></div></div>
+<div class="card">
+<div class="row">
+<div><label class="l">Ниша</label><input id="niche" placeholder="например: стоматология, барбершоп, автосервис"></div>
+<div><label class="l">Город</label><input id="city" placeholder="например: Казань"></div>
+</div>
+<p class="muted" style="margin:10px 0 0">Каждая ссылка открывает готовый поиск. Ищем тех, у кого сайта нет или он слабый: это самые тёплые клиенты. Ниша и город запоминаются.</p>
+</div>
+<div class="card">
+<div class="src"><div><b>Пакетный поиск</b><p>Открою все источники по этой нише в новых вкладках. Браузер может спросить разрешение на всплывающие окна — разреши.</p></div></div>
+<div class="acts"><button class="b" id="openAll">Открыть все ↗</button><button class="g" id="copyAll">Скопировать ссылки</button><span class="muted" id="allMsg"></span></div>
+</div>
+<div id="srcs"></div>
+<div class="card hide" id="qadd">
+<b>Быстрый лид</b> <span class="muted" id="qsrc"></span>
+<div class="row" style="margin-top:8px">
+<div><label class="l">Название</label><input id="q-name" placeholder="как в карточке/объявлении"></div>
+<div><label class="l">Сайт</label><input id="q-site" placeholder="site.ru (если есть)"></div>
+<div><label class="l">Контакт</label><input id="q-contact" placeholder="тел., @telegram, почта"></div>
+</div>
+<div class="acts"><button class="b" id="q-save">Добавить лид</button><button class="g" id="q-cancel">Отмена</button><span class="muted" id="q-msg"></span></div>
+</div>
+<div class="card"><div class="src"><div><b>Проверка скорости сайта</b><p>Вставь адрес сайта лида — получишь отчёт PageSpeed для питча.</p></div></div>
+<div class="row" style="margin-top:8px"><input id="psurl" placeholder="https://site.ru"><button class="b" id="psbtn" style="flex:0 0 auto">Проверить ↗</button></div></div>
+</section>
+
+<section id="t" class="hide"><div id="tools"></div></section>
+
+<section id="l" class="hide">
+<div class="stats" id="stats"></div>
+<div class="card" id="funnelCard"></div>
+<div class="card">
+<div class="row">
+<div><label class="l">Название бизнеса *</label><input id="f-name" placeholder="например: Стоматология «Улыбка»"></div>
+<div><label class="l">Контакт (тел., Telegram, почта)</label><input id="f-contact"></div>
+<div><label class="l">Сайт (если есть)</label><input id="f-site"></div>
+<div><label class="l">Ниша</label><input id="f-niche"></div>
+<div><label class="l">Источник</label><input id="f-source" list="srclist" placeholder="Карты, 2ГИС, Авито, чат…"></div>
+<div><label class="l">Потенциал, ₽</label><input id="f-value" type="number" min="0" step="1000" placeholder="0"></div>
+<div><label class="l">Написать снова</label><input id="f-fu" type="date"></div>
+<div><label class="l">Заметка</label><input id="f-note"></div>
+</div>
+<div class="chips" id="probs"></div>
+<div class="acts"><button class="b" id="add">Добавить лид</button><span class="muted" id="addmsg"></span></div>
+</div>
+<div class="filters">
+<select id="flt"></select>
+<select id="srt">
+<option value="new">Сначала новые</option>
+<option value="fu">По дате касания</option>
+<option value="hot">Сначала горячие</option>
+<option value="value">По сумме</option>
+<option value="name">По названию</option>
+</select>
+<input id="q" placeholder="Поиск по лидам">
+<button class="g" id="exp">CSV</button>
+</div>
+<div id="list"></div>
+<div class="card" id="pitchBox" style="display:none">
+<div class="lead-h"><b>Сообщение для лида</b><span class="muted" id="pitchName"></span></div>
+<div class="pills" id="pitchTabs" style="margin-top:8px"></div>
+<textarea id="pitch" style="margin-top:8px"></textarea>
+<div class="acts">
+<button class="b" id="copy">Скопировать</button>
+<a class="g hide" id="openWa" target="_blank" rel="noopener">Открыть в WhatsApp ↗</a>
+<a class="g hide" id="openMail">Открыть в почте ↗</a>
+<button class="g" id="closePitch">Закрыть</button>
+<span class="muted" id="cmsg"></span>
+</div>
+</div>
+<datalist id="srclist"></datalist>
+</section>
+</div>
+
+<script>
+"use strict";
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s);
+const $$=s=>Array.prototype.slice.call(document.querySelectorAll(s));
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const G=q=>"https://www.google.com/search?q="+encodeURIComponent(q);
+const pad=n=>String(n).padStart(2,"0");
+const dstr=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today=()=>dstr(new Date());
+const after=n=>{const d=new Date();d.setDate(d.getDate()+n);return dstr(d)};
+const dts=t=>t?new Date(t).toLocaleDateString("ru-RU",{day:"2-digit",month:"2-digit",year:"2-digit"}):"";
+const dtt=t=>t?new Date(t).toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
+const fmtN=n=>Number(n||0).toLocaleString("ru-RU");
+const dom=u=>String(u||"").trim().replace(/^https?:\/\//i,"").replace(/^www\./i,"").split(/[\/?#]/)[0].toLowerCase();
+const siteUrl=u=>/^https?:\/\//i.test(u)?u:"https://"+String(u||"").trim();
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+let toastT;
+function toast(msg){
+ let el=document.getElementById("toast");
+ if(!el){el=document.createElement("div");el.id="toast";el.className="toast";document.body.appendChild(el)}
+ el.textContent=msg;el.classList.add("on");
+ clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),2300);
+}
+async function copyText(t){
+ try{await navigator.clipboard.writeText(t);return true}
+ catch(e){
+  const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();let ok=false;
+  try{ok=document.execCommand("copy")}catch(_){}
+  ta.remove();return ok;
+ }
+}
+function downloadFile(name,text,type){
+ const b=new Blob([text],{type:type||"application/json;charset=utf-8"});
+ const u=URL.createObjectURL(b);const a=document.createElement("a");
+ a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(u),1500);
+}
+
+/* ================= data ================= */
+const G_SEARCH=-1;
+const SOURCES=[
+["Нет сайта",[
+["Google Карты","Открой карточки без поля «Сайт» — готовые лиды.",(n,c)=>"https://www.google.com/maps/search/"+encodeURIComponent(n+" "+c)],
+["Яндекс Карты","То же самое, фильтруй по отсутствию сайта.",(n,c)=>"https://yandex.ru/maps/?text="+encodeURIComponent(n+" "+c)],
+["2ГИС","Много малого бизнеса, часто без сайта.",(n,c)=>"https://2gis.ru/search/"+encodeURIComponent(n+" "+c)],
+["Только соцсети","Бизнес живёт в Instagram и VK без сайта.",(n,c)=>G('site:instagram.com '+n+' '+c+' "директ" OR "whatsapp"')],
+["VK-группы","Запись «по телефону», сайта нет.",(n,c)=>G('site:vk.com '+n+' '+c+' "запись по телефону"')]]],
+["Слабый сайт",[
+["На конструкторах","Tilda, Wix, Nethouse: можно предложить переделку.",(n,c)=>G('(site:tilda.ws OR site:wixsite.com OR site:business.site OR site:nethouse.ru) '+n+' '+c)],
+["Устаревшие сайты","В подвале год 2015–2018.",(n,c)=>G(n+' '+c+' "© 2015" OR "© 2016" OR "© 2017" OR "© 2018"')]]],
+["Сами ищут",[
+["Ищут разработчика","Прямые запросы на сайт или лендинг.",(n,c)=>G('"нужен сайт" OR "ищу разработчика" OR "нужен лендинг" '+n+' '+c)],
+["Новые бизнесы","Только открылись, сайт им нужен сразу.",(n,c)=>G(n+' '+c+' "скоро открытие" OR "мы открылись" OR "новое место"')]]],
+["Каталоги и отзывы",[
+["Zoon, Flamp, Yell","Карточки без сайта или с битыми ссылками.",(n,c)=>G('(site:zoon.ru OR site:flamp.ru OR site:yell.ru) '+n+' '+c)],
+["Профи и Авито-услуги","Мастера-одиночки, которым нужна онлайн-витрина.",(n,c)=>G('(site:profi.ru OR site:avito.ru) '+n+' '+c)]]],
+["Платят за рекламу",[
+["Реклама в Google","Смотри объявления: платят за клики, а лендинг слабый.",(n,c)=>G(n+' '+c+' цены заказать')],
+["Реклама в Яндексе","Те же объявления в Яндексе.",(n,c)=>"https://yandex.ru/search/?text="+encodeURIComponent(n+" "+c+" заказать")]]],
+["Биржи заказов",[
+["Хабр Фриланс","Свежие заказы на сайты по нише.",(n,c)=>"https://freelance.habr.com/tasks?q="+encodeURIComponent("сайт "+n)],
+["Kwork и FL.ru","Запросы клиентов в нише.",(n,c)=>G('(site:kwork.ru OR site:fl.ru) сайт '+n)],
+["Telegram-чаты и каналы","Заказы на разработку.",(n,c)=>G('site:t.me "нужен сайт" OR "нужен лендинг" '+n)]]],
+["Проблемные сайты",[
+["Сайт в разработке","Заглушки и недоделки.",(n,c)=>G(n+' '+c+' "сайт в разработке" OR "under construction"')],
+["Только телефон, без цен","Нет прайса и кнопки заявки.",(n,c)=>G(n+' '+c+' "звоните" -цены -прайс -заказать')]]],
+["Регистрации и закупки",[
+["Новые ИП и ООО","Только зарегистрировались — сайт нужен сразу.",(n,c)=>G('(site:rusprofile.ru OR site:list-org.com OR site:checko.ru) '+n+' '+c)],
+["Госзакупки","У заказчика есть бюджет на подрядчика.",(n,c)=>G('site:zakupki.gov.ru сайт '+n)]]]
+];
+const FLAT=[];
+SOURCES.forEach(([g,items])=>items.forEach(([t,d,f])=>FLAT.push({g,t,d,f,idx:FLAT.length})));
+
+const PROBS={nosite:["Нет сайта","у вас нет сайта, и клиенты, которые ищут вас в поиске, уходят к конкурентам"],mobile:["Не для телефона","сайт неудобно открывать с телефона, а там большинство ваших клиентов"],old:["Устаревший дизайн","дизайн сайта выглядит устаревшим и не вызывает доверия"],nossl:["Нет HTTPS","браузер помечает сайт как небезопасный"],slow:["Медленный","сайт долго загружается, и часть людей закрывает его, не дождавшись"],noform:["Нет заявки","на сайте нет понятной формы или кнопки для заявки"]};
+const ST={new:"Новый",sent:"Написал",reply:"Ответил",deal:"Сделка",dead:"Отказ"};
+
+/* ================= state ================= */
+let ui=Object.assign({niche:"",city:"",theme:"auto"},LS.get("radar-ui",{}));
+const saveUi=()=>LS.set("radar-ui",ui);
+
+function norm(l){
+ l=l||{};
+ return {
+  id:(l.id==null?Date.now()+Math.floor(Math.random()*1000):l.id),
+  name:String(l.name||""),contact:String(l.contact||""),site:String(l.site||""),
+  niche:String(l.niche||""),source:String(l.source||""),note:String(l.note||""),
+  st:ST[l.st]?l.st:"new",
+  probs:Array.isArray(l.probs)?l.probs.filter(p=>PROBS[p]):[],
+  fu:String(l.fu||""),value:Number(l.value)||0,
+  created:Number(l.created)||(typeof l.id==="number"?l.id:Date.now()),
+  history:Array.isArray(l.history)?l.history.filter(h=>h&&h.v).map(h=>({t:Number(h.t)||Date.now(),v:String(h.v)})):[]
+ };
+}
+let leads=(LS.get("radar-leads",[])||[]).map(norm);
+const saveLeads=()=>LS.set("radar-leads",leads);
+const openSet=new Set();
+
+const isDue=l=>!!(l.fu&&l.fu<=today()&&l.st!=="deal"&&l.st!=="dead");
+const isHot=l=>l.probs.indexOf("nosite")>=0||l.probs.length>=3||isDue(l);
+function log(l,v){l.history.unshift({t:Date.now(),v:v});if(l.history.length>200)l.history.length=200}
+function findLead(id){return leads.filter(l=>String(l.id)===String(id))[0]}
+
+/* ================= theme ================= */
+const THEMES=["auto","light","dark"];
+const THEME_LBL={auto:"◐ Авто",light:"☀ Светлая",dark:"☾ Тёмная"};
+function applyTheme(t){
+ if(t==="auto")document.documentElement.removeAttribute("data-theme");
+ else document.documentElement.setAttribute("data-theme",t);
+ const b=$("#theme");if(b)b.textContent=THEME_LBL[t]||THEME_LBL.auto;
+}
+$("#theme").onclick=()=>{
+ ui.theme=THEMES[(THEMES.indexOf(ui.theme)+1)%THEMES.length];
+ saveUi();applyTheme(ui.theme);toast("Тема: "+THEME_LBL[ui.theme].replace(/^[^\s]+\s/,""));
+};
+
+/* ================= search tab ================= */
+const GROUPS=[];
+FLAT.forEach(s=>{
+ let g=GROUPS.filter(x=>x.g===s.g)[0];
+ if(!g){g={g:s.g,items:[]};GROUPS.push(g)}
+ g.items.push(s);
+});
+function renderSrc(){
+ const n=ui.niche.trim(),c=ui.city.trim();
+ const html=GROUPS.map(gr=>"<h3>"+esc(gr.g)+"</h3>"+gr.items.map(s=>
+  '<div class="card src"><div><b>'+esc(s.t)+'</b><p>'+esc(s.d)+'</p></div><div class="acts">'+
+  (n?'<a class="go" target="_blank" rel="noopener" href="'+esc(s.f(n,c))+'">Искать ↗</a>':'<span class="muted">введи нишу</span>')+
+  '<button class="g" data-qadd="'+s.idx+'"'+(n?"":" disabled")+'>+ лид</button></div></div>'
+ ).join("")).join("");
+ $("#srcs").innerHTML=html;
+}
+$("#niche").value=ui.niche;$("#city").value=ui.city;
+function onNS(){$("#niche").value=ui.niche;$("#city").value=ui.city}
+$("#niche").oninput=()=>{ui.niche=$("#niche").value;saveUi();renderSrc()};
+$("#city").oninput=()=>{ui.city=$("#city").value;saveUi();renderSrc()};
+onNS();
+
+$("#openAll").onclick=()=>{
+ const n=ui.niche.trim(),c=ui.city.trim();
+ if(!n){toast("Сначала введи нишу");$("#niche").focus();return}
+ if(!confirm("Открою "+FLAT.length+" вкладок с поиском по «"+n+"». Продолжить?"))return;
+ let blocked=0;
+ FLAT.forEach(s=>{let w=null;try{w=window.open(s.f(n,c),"_blank")}catch(e){}if(!w)blocked++});
+ $("#allMsg").textContent=blocked?("Заблокировано вкладок: "+blocked+". Разреши всплывающие окна или жми «Искать» вручную."):("Открыто: "+FLAT.length);
+ if(blocked)toast("Браузер заблокировал часть вкладок");
+};
+$("#copyAll").onclick=async()=>{
+ const n=ui.niche.trim(),c=ui.city.trim();
+ if(!n){toast("Сначала введи нишу");$("#niche").focus();return}
+ const txt=FLAT.map(s=>s.g+" — "+s.t+"\n"+s.f(n,c)).join("\n\n");
+ const ok=await copyText(txt);
+ $("#allMsg").textContent=ok?"Ссылки скопированы: "+FLAT.length:"Не удалось скопировать";
+ toast(ok?"Ссылки скопированы":"Не удалось скопировать");
+};
+
+let qSrc="";
+$("#srcs").onclick=e=>{
+ const b=e.target.closest("[data-qadd]");if(!b)return;
+ const s=FLAT[Number(b.dataset.qadd)];if(!s)return;
+ qSrc=s.t+(ui.city.trim()?" · "+ui.city.trim():"");
+ $("#qsrc").textContent="Источник: "+qSrc;
+ $("#qadd").classList.remove("hide");
+ $("#q-name").value="";$("#q-site").value="";$("#q-contact").value="";$("#q-msg").textContent="";
+ $("#qadd").scrollIntoView({behavior:"smooth",block:"center"});
+ $("#q-name").focus();
+};
+$("#q-cancel").onclick=()=>$("#qadd").classList.add("hide");
+$("#q-save").onclick=()=>{
+ const name=$("#q-name").value.trim();
+ if(!name){$("#q-msg").textContent="Нужно название";$("#q-name").focus();return}
+ const o={name:name,site:$("#q-site").value.trim(),contact:$("#q-contact").value.trim(),niche:ui.niche.trim(),source:qSrc||"",st:"new"};
+ const d=findDup(o);
+ if(d&&!confirm("Похожий лид уже есть: «"+d.name+"». Добавить всё равно?"))return;
+ addLead(o);
+ $("#q-msg").textContent="Добавлено в лиды ✓";
+ toast("Лид добавлен");
+ setTimeout(()=>{$("#qadd").classList.add("hide")},900);
+};
+$("#psbtn").onclick=()=>{
+ let u=$("#psurl").value.trim();if(!u)return;
+ window.open("https://pagespeed.web.dev/analysis?url="+encodeURIComponent(siteUrl(u)),"_blank");
+};
+
+/* ================= leads: add / dup ================= */
+function findDup(o){
+ const d=dom(o.site||"");
+ const nm=String(o.name||"").trim().toLowerCase();
+ return leads.filter(l=>{
+  if(d&&dom(l.site)===d)return true;
+  return nm&&String(l.name||"").trim().toLowerCase()===nm;
+ })[0];
+}
+function addLead(o){
+ const l=norm(Object.assign({id:Date.now(),st:"new",created:Date.now()},o));
+ log(l,"Лид добавлен"+(l.source?" · источник: "+l.source:""));
+ leads.unshift(l);saveLeads();renderLeads();return l;
+}
+$("#probs").innerHTML=Object.keys(PROBS).map(k=>'<label><input type="checkbox" value="'+k+'">'+esc(PROBS[k][0])+'</label>').join("");
+$("#flt").innerHTML='<option value="all">Все статусы</option>'+
+ Object.keys(ST).map(k=>'<option value="'+k+'">'+esc(ST[k])+'</option>').join("")+
+ '<option value="due">Пора написать</option><option value="hot">Горячие</option>';
+$("#flt").onchange=renderLeads;
+$("#srt").onchange=renderLeads;
+$("#q").oninput=renderLeads;
+
+$("#add").onclick=()=>{
+ const name=$("#f-name").value.trim();
+ if(!name){$("#addmsg").textContent="Нужно название";$("#f-name").focus();return}
+ const o={
+  name:name,contact:$("#f-contact").value.trim(),site:$("#f-site").value.trim(),
+  niche:$("#f-niche").value.trim(),source:$("#f-source").value.trim(),
+  value:Number($("#f-value").value)||0,note:$("#f-note").value.trim(),
+  fu:$("#f-fu").value,probs:$$("#probs input:checked").map(i=>i.value),st:"new"
+ };
+ const d=findDup(o);
+ if(d&&!confirm("Похожий лид уже есть: «"+d.name+"». Добавить всё равно?"))return;
+ addLead(o);
+ ["#f-name","#f-contact","#f-site","#f-source","#f-value","#f-note","#f-fu"].forEach(s=>$(s).value="");
+ $$("#probs input").forEach(i=>i.checked=false);
+ $("#f-name").value="";$("#f-niche").value=ui.niche||"";
+ $("#addmsg").textContent="Добавлено ✓";toast("Лид добавлен");
+ setTimeout(()=>$("#addmsg").textContent="",2200);
+};
+
+/* ================= pitch ================= */
+function offer(n){return OF[(n||"").toLowerCase()]||""}
+function probLines(l){
+ return l.probs.map(p=>PROBS[p]).filter(Boolean).map(x=>x[1]);
+}
+function buildPitches(l){
+ const ps=probLines(l);
+ const site=l.site?" и заглянул на ваш сайт "+l.site:"";
+ const problems=ps.length?"Заметил пару моментов:\n"+ps.slice(0,4).map(p=>"— "+p+";").join("\n").replace(/;$/,"."):"";
+ const of=offer(l.niche);
+ const offerLine=of?("Для бизнеса вашего типа хорошо работают "+of+"."):"";
+ const wa="Здравствуйте! Я веб-разработчик, делаю сайты и лендинги для бизнеса. Смотрел «"+l.name+"»"+site+".\n\n"+
+  (problems?problems+"\n\n":"")+
+  (offerLine?offerLine+" ":"")+
+  "Могу бесплатно прислать короткий разбор и пример, как это могло бы выглядеть. Без обязательств — если неактуально, просто не отвечайте.";
+ const subj="Сайт «"+l.name+"»: что можно улучшить (бесплатный разбор)";
+ const mail="Тема: "+subj+"\n\nЗдравствуйте!\n\nМеня зовут [имя], я веб-разработчик — делаю сайты и лендинги для небольших бизнесов.\n\n"+
+  "Смотрел «"+l.name+"»"+site+".\n\n"+(problems?problems+"\n\n":"")+(of?offerLine+"\n\n":"")+
+  "Готов бесплатно прислать короткий разбор: 5 пунктов, что мешает сайту приносить заявки, и пример, как это может выглядеть.\n"+
+  "Если тема неактуальна — просто ответьте «нет», больше не напишу.\n\n[имя]\n[телефон] · [портфолио]";
+ const ig="Привет! 👋 Я делаю сайты для локального бизнеса.\n"+
+  (ps.length?("Посмотрел ваш профиль: "+ps[0]+".\n"):"")+
+  (of?("Могу сделать так, чтобы "+of+".\n"):"")+
+  "Бесплатно скину разбор на 5 пунктов — интересно?";
+ const call="— Здравствуйте! Меня зовут [имя], я веб-разработчик. Удобно две минуты?\n\n"+
+  "— Я по делу: смотрел «"+l.name+"»"+(l.site?" и ваш сайт":"")+". "+
+  (ps.length?("Заметил: "+ps[0]+". "):"")+"\n\n"+
+  "— Я не продаю сразу. Могу бесплатно прислать разбор: что мешает получать заявки. Куда удобнее — WhatsApp или почта?\n\n"+
+  "— Если сейчас не сезон — скажите, когда вернуться. Напишу тогда.\n\n"+
+  "Возражения разобраны в «Инструментах» → «Возражения».";
+ return [
+  {k:"wa",lbl:"WhatsApp / TG",subj:"Предложение по сайту",text:wa},
+  {k:"mail",lbl:"Почта",subj:subj,text:mail},
+  {k:"ig",lbl:"Instagram",subj:"Предложение по сайту",text:ig},
+  {k:"call",lbl:"Звонок",subj:"Скрипт звонка",text:call}
+ ];
+}
+let pLead=null,pCh="wa";
+function renderPitch(){
+ if(!pLead)return;
+ const arr=buildPitches(pLead);
+ let cur=arr.filter(x=>x.k===pCh)[0]||arr[0];
+ $("#pitchTabs").innerHTML=arr.map(x=>'<button class="pill'+(x.k===cur.k?" on":"")+'" data-ch="'+x.k+'">'+esc(x.lbl)+'</button>').join("");
+ $("#pitch").value=cur.text;
+ $("#pitchName").textContent=pLead.name;
+ const ph=(pLead.contact||"").replace(/\D/g,"");
+ const wa=$("#openWa");
+ if(ph.length>=10){wa.href="https://wa.me/"+ph+"?text="+encodeURIComponent(cur.text);wa.classList.remove("hide")}else wa.classList.add("hide");
+ const em=(pLead.contact||"").match(/[\w.+-]+@[\w-]+\.[\w.-]+/);
+ const ml=$("#openMail");
+ if(em){ml.href="mailto:"+em[0]+"?subject="+encodeURIComponent(cur.subj)+"&body="+encodeURIComponent(cur.text);ml.classList.remove("hide")}else ml.classList.add("hide");
+ $("#cmsg").textContent="";
+}
+function openPitch(id){
+ pLead=findLead(id);if(!pLead)return;
+ pCh="wa";renderPitch();
+ $("#pitchBox").style.display="block";
+ $("#pitchBox").scrollIntoView({behavior:"smooth",block:"center"});
+}
+$("#pitchTabs").onclick=e=>{
+ const b=e.target.closest("[data-ch]");if(!b)return;
+ pCh=b.dataset.ch;renderPitch();
+};
+$("#copy").onclick=async()=>{
+ const ok=await copyText($("#pitch").value);
+ if(ok&&pLead){log(pLead,"Скопировано сообщение ("+(pCh==="wa"?"WhatsApp/TG":pCh==="mail"?"почта":pCh==="ig"?"Instagram":"звонок")+")");saveLeads();renderLeads()}
+ $("#cmsg").textContent=ok?"Скопировано ✓":"Не удалось скопировать";
+ toast(ok?"Скопировано":"Не удалось скопировать");
+};
+$("#closePitch").onclick=()=>{$("#pitchBox").style.display="none";pLead=null};
+
+/* ================= lead card ================= */
+function contactLinks(l){
+ const c=l.contact||"",out=[];
+ const em=c.match(/[\w.+-]+@[\w-]+\.[\w.-]+/);
+ const url=c.match(/https?:\/\/[^\s,;]+/);
+ const ph=c.replace(/\D/g,"");
+ let tg=null;if(!em){const m=c.match(/(?:t\.me\/|(?:^|[^\w.])@)([A-Za-z0-9_]{4,})/);if(m)tg=m}
+ if(url)out.push('<a class="a-btn" target="_blank" rel="noopener" href="'+esc(url[0])+'">Ссылка ↗</a>');
+ if(em)out.push('<a class="a-btn" href="mailto:'+esc(em[0])+'">Почта</a>');
+ if(tg)out.push('<a class="a-btn" target="_blank" rel="noopener" href="https://t.me/'+esc(tg[1])+'">Telegram ↗</a>');
+ if(ph.length>=10)out.push('<a class="a-btn" target="_blank" rel="noopener" href="https://wa.me/'+ph+'">WhatsApp ↗</a>',
+  '<a class="a-btn" href="tel:+'+ph+'">Позвонить</a>');
+ if(l.site)out.push('<a class="a-btn" target="_blank" rel="noopener" href="'+esc(siteUrl(l.site))+'">Сайт ↗</a>');
+ return out.join("");
+}
+function detail(l){
+ const idStr=String(l.id);
+ return '<div class="det-grid"><div><h4>Данные</h4><div class="row">'+
+  '<div><label class="l">Название</label><input data-f="name" value="'+esc(l.name)+'"></div>'+
+  '<div><label class="l">Контакт</label><input data-f="contact" value="'+esc(l.contact)+'"></div>'+
+  '<div><label class="l">Сайт</label><input data-f="site" value="'+esc(l.site)+'"></div>'+
+  '<div><label class="l">Ниша</label><input data-f="niche" value="'+esc(l.niche)+'"></div>'+
+  '<div><label class="l">Источник</label><input data-f="source" value="'+esc(l.source)+'"></div>'+
+  '<div><label class="l">Потенциал, ₽</label><input data-f="value" type="number" min="0" step="1000" value="'+(Number(l.value)||"")+'"></div>'+
+  '<div><label class="l">Написать снова</label><input data-f="fu" type="date" value="'+esc(l.fu)+'"></div>'+
+  '<div><label class="l">Заметка</label><input data-f="note" value="'+esc(l.note)+'"></div>'+
+  '</div><h4>Проблемы сайта</h4><div class="chips">'+
+  Object.keys(PROBS).map(k=>'<label class="'+(l.probs.indexOf(k)>=0?"on":"")+'"><input type="checkbox" data-p="'+k+'"'+(l.probs.indexOf(k)>=0?" checked":"")+'>'+esc(PROBS[k][0])+'</label>').join("")+
+  '</div><div class="acts"><button class="b" data-a="save" data-id="'+idStr+'">Сохранить</button>'+
+  '<button class="g" data-a="more" data-id="'+idStr+'">Свернуть</button></div></div>'+
+  '<div><h4>Касания</h4><div class="acts" style="margin-top:0">'+
+  '<button class="g" data-a="plan" data-id="'+idStr+'" data-n="3">Через 3 дня</button>'+
+  '<button class="g" data-a="plan" data-id="'+idStr+'" data-n="7">Через 7</button>'+
+  '<button class="g" data-a="plan" data-id="'+idStr+'" data-n="14">Через 14</button>'+
+  '<button class="g" data-a="plan" data-id="'+idStr+'" data-n="0">Сбросить</button></div>'+
+  '<div class="row" style="margin-top:8px"><input data-h placeholder="Что записать в историю: «перезвонил, просил КП»"><button class="g" data-a="hadd" data-id="'+idStr+'" style="flex:0 0 auto">Записать</button></div>'+
+  '<ul class="hist">'+((l.history||[]).slice(0,60).map(h=>'<li><span class="t">'+dtt(h.t)+'</span>'+esc(h.v)+'</li>').join("")||'<li class="muted">Пока пусто</li>')+'</ul>'+
+  '<div class="acts"><button class="g" data-a="ps" data-id="'+idStr+'">PageSpeed ↗</button>'+
+  '<button class="g" data-a="audit" data-id="'+idStr+'">Аудит → в лид</button>'+
+  '<button class="g danger" data-a="del" data-id="'+idStr+'">Удалить</button></div></div></div>';
+}
+function leadCard(l){
+ const idStr=String(l.id),open=openSet.has(idStr),hot=isHot(l),due=isDue(l);
+ const meta=[l.niche,l.contact,l.site,l.source].filter(Boolean).map(esc).join(" · ");
+ return '<div class="card lead" data-lead="'+idStr+'">'+
+  '<div class="lead-h"><div class="lead-t"><b>'+esc(l.name)+'</b>'+
+  (l.probs.indexOf("nosite")>=0?'<span class="badge">нет сайта</span>':"")+
+  (hot?'<span class="badge hot-b">горячий</span>':"")+
+  (due?'<span class="badge due-b">пора писать</span>':"")+
+  (meta?'<div class="muted">'+meta+'</div>':"")+
+  (l.note?'<div class="muted">'+esc(l.note)+'</div>':"")+
+  (l.fu?'<div class="muted fu'+(due?" due":"")+'">Написать снова: '+esc(l.fu)+'</div>':"")+
+  (Number(l.value)?'<div class="muted">Потенциал: '+fmtN(l.value)+' ₽</div>':"")+
+  '</div><select data-st="'+idStr+'" style="width:150px;flex:0 0 auto">'+
+  Object.keys(ST).map(k=>'<option value="'+k+'"'+(k===l.st?" selected":"")+'>'+esc(ST[k])+'</option>').join("")+
+  '</select></div>'+
+  (l.probs.length?'<div class="muted" style="margin-top:6px">'+l.probs.map(p=>PROBS[p]?esc(PROBS[p][0]):esc(p)).join(" · ")+'</div>':"")+
+  '<div class="acts">'+contactLinks(l)+
+  '<button class="g" data-a="pitch" data-id="'+idStr+'">Сообщение</button>'+
+  '<button class="g" data-a="more" data-id="'+idStr+'">'+(open?"Свернуть":"Ещё")+'</button></div>'+
+  '<div class="det'+(open?"":" hide")+'" data-det="'+idStr+'">'+(open?detail(l):"")+'</div></div>';
+}
+
+/* ================= render leads ================= */
+function renderLeads(){
+ const f=$("#flt").value||"all",s=$("#srt").value||"new",q=($("#q").value||"").trim().toLowerCase();
+ $("#cnt").textContent=leads.length?"("+leads.length+")":"";
+ const by=k=>leads.filter(l=>l.st===k).length;
+ const due=leads.filter(isDue).length;
+ const stat=[["Всего",leads.length]].concat(Object.keys(ST).map(k=>[ST[k],by(k)])).concat([["Пора написать",due]]);
+ $("#stats").innerHTML=stat.map((x,i)=>'<div class="stat"><b'+(x[0]==="Пора написать"&&x[1]?' style="color:var(--hot)"':"")+'>'+x[1]+'</b>'+esc(x[0])+'</div>').join("");
+ const contacted=leads.filter(l=>l.st!=="new").length;
+ const replied=by("reply")+by("deal"),deals=by("deal");
+ const pot=leads.filter(l=>l.st!=="dead"&&l.st!=="deal").reduce((a,l)=>a+(Number(l.value)||0),0);
+ const pct=(a,b)=>b?Math.round(a/b*100)+"%":"—";
+ $("#funnelCard").innerHTML='<b>Воронка</b><p class="muted" style="margin:6px 0 0">'+
+  "Дошли до контакта: "+pct(contacted,leads.length)+" ("+contacted+"/"+leads.length+") · "+
+  "Ответили: "+pct(replied,contacted)+" · "+
+  "Сделки: "+pct(deals,replied)+
+  (pot?" · <span class='hot'>Потенциал: "+fmtN(pot)+" ₽</span>":"")+"</p>";
+
+ let shown=leads.filter(l=>{
+  if(f==="all")return true;
+  if(f==="due")return isDue(l);
+  if(f==="hot")return isHot(l);
+  return l.st===f;
+ });
+ if(q)shown=shown.filter(l=>JSON.stringify([l.name,l.contact,l.site,l.niche,l.note,l.source,(l.history||[]).map(h=>h.v)]).toLowerCase().indexOf(q)>=0);
+ const fk=x=>x.fu||"9999-99-99";
+ const cmps={
+  new:(a,b)=>(b.created||0)-(a.created||0),
+  fu:(a,b)=>fk(a)<fk(b)?-1:fk(a)>fk(b)?1:0,
+  hot:(a,b)=>(isHot(b)?1:0)-(isHot(a)?1:0)||(fk(a)<fk(b)?-1:1),
+  value:(a,b)=>(Number(b.value)||0)-(Number(a.value)||0),
+  name:(a,b)=>String(a.name).localeCompare(String(b.name),"ru")
+ };
+ shown=shown.slice().sort(cmps[s]||cmps["new"]);
+ $("#list").innerHTML=shown.length?shown.map(leadCard).join(""):'<p class="muted">Пока пусто. Найди бизнес на вкладке «Поиск» и добавь его сюда.</p>';
+ if($("#audLead"))fillAuditLeads();
+ if($("#dbinfo"))info();
+}
+
+/* ================= list events ================= */
+function toggleMore(id){
+ const card=document.querySelector('.lead[data-lead="'+id+'"]');if(!card)return;
+ const det=card.querySelector(".det");const l=findLead(id);if(!l)return;
+ if(det.classList.contains("hide")){
+  det.innerHTML=detail(l);det.classList.remove("hide");openSet.add(id);
+  const b=card.querySelector('button[data-a="more"]');if(b)b.textContent="Свернуть";
+ }else{
+  det.classList.add("hide");openSet.delete(id);
+  const b=card.querySelector('button[data-a="more"]');if(b)b.textContent="Ещё";
+ }
+}
+$("#list").addEventListener("click",async e=>{
+ const b=e.target.closest("button[data-a]");
+ if(!b)return;
+ const a=b.dataset.a,id=String(b.dataset.id||"");
+ const l=findLead(id);
+ if(a==="more"){toggleMore(id);return}
+ if(!l)return;
+ if(a==="pitch"){openPitch(id);return}
+ if(a==="ps"){
+  if(!l.site){toast("У лида нет сайта");return}
+  window.open("https://pagespeed.web.dev/analysis?url="+encodeURIComponent(siteUrl(l.site)),"_blank");return;
+ }
+ if(a==="del"){
+  if(!confirm("Удалить лид «"+l.name+"»? Действие необратимо."))return;
+  leads=leads.filter(x=>String(x.id)!==id);openSet.delete(id);saveLeads();renderLeads();toast("Удалено");return;
+ }
+ if(a==="plan"){
+  const n=Number(b.dataset.n)||0;
+  l.fu=n?after(n):"";
+  log(l,n?"План: следующее касание "+l.fu:"Дата касания сброшена");
+  saveLeads();renderLeads();toast(n?"Касание через "+n+" дн.":"Дата сброшена");return;
+ }
+ if(a==="hadd"){
+  const inp=b.parentElement.querySelector("[data-h]");
+  const v=inp?inp.value.trim():"";
+  if(!v){if(inp)inp.focus();return}
+  log(l,v);saveLeads();renderLeads();toast("Записано");return;
+ }
+ if(a==="audit"){
+  const checked=$$("#aud input:checked").map(i=>i.dataset.ai);
+  if(!checked.length){toast("Сначала отметь пункты аудита в «Инструментах»");return}
+  if(!auditToLead(l,checked))return;
+  saveLeads();renderLeads();toast("Аудит записан в лид");return;
+ }
+ if(a==="save"){
+  const det=b.closest(".det");if(!det)return;
+  const g=k=>{const el=det.querySelector('[data-f="'+k+'"]');return el?el.value.trim():""};
+  const name=g("name");
+  if(!name){toast("Название не может быть пустым");return}
+  const before=JSON.stringify([l.name,l.contact,l.site,l.niche,l.source,l.note,l.fu,l.value,l.probs]);
+  l.name=name;l.contact=g("contact");l.site=g("site");l.niche=g("niche");l.source=g("source");
+  l.note=g("note");l.fu=g("fu");l.value=Number(g("value"))||0;
+  l.probs=Array.prototype.slice.call(det.querySelectorAll("[data-p]:checked")).map(i=>i.dataset.p);
+  const after=JSON.stringify([l.name,l.contact,l.site,l.niche,l.source,l.note,l.fu,l.value,l.probs]);
+  if(before!==after){log(l,"Карточка изменена")}
+  saveLeads();renderLeads();toast("Сохранено");return;
+ }
+});
+$("#list").addEventListener("change",e=>{
+ const sel=e.target.closest("select[data-st]");
+ if(!sel)return;
+ const l=findLead(sel.dataset.st);if(!l)return;
+ const old=ST[l.st];
+ l.st=sel.value;
+ log(l,"Статус: "+old+" → "+ST[l.st]);
+ if(l.st==="sent"&&!l.fu)l.fu=after(3);
+ if(l.st==="reply"&&!l.fu)l.fu=after(2);
+ if(l.st==="deal"||l.st==="dead")l.fu="";
+ saveLeads();renderLeads();
+});
+
+/* ================= csv / json ================= */
+function csvText(){
+ const h=["Название","Ниша","Источник","Контакт","Сайт","Статус","Проблемы","Потенциал","Заметка","Написать снова","Создан"];
+ const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
+ const rows=leads.map(l=>[l.name,l.niche,l.source,l.contact,l.site,ST[l.st],
+  (l.probs||[]).map(p=>PROBS[p]?PROBS[p][0]:p).join(", "),l.value,l.note,l.fu,dts(l.created)]);
+ return [h].concat(rows).map(r=>r.map(q).join(";")).join("\r\n");
+}
+$("#exp").onclick=()=>{
+ if(!leads.length){toast("Лидов пока нет");return}
+ downloadFile("leads-"+today()+".csv","\ufeff"+csvText(),"text/csv;charset=utf-8");
+ toast("CSV скачан");
+};
+
+/* ================= tabs / categories ================= */
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));
+ ["s","l","t"].forEach(k=>$("#"+k).classList.toggle("hide",b.dataset.t!==k));
+ if(b.dataset.t==="t")fillAuditLeads();
+});
+const CATS=[
+["Красота",["Салон красоты|онлайн-запись, цены и галерея работ","Парикмахерская|онлайн-запись к мастерам и фото работ до и после","Барбершоп|онлайн-запись и каталог мастеров","Маникюр|запись и портфолио работ","Косметология|описание процедур и запись на консультацию","Массаж и SPA|онлайн-запись и подарочные сертификаты","Тату-студия|портфолио и форма заявки на эскиз"]],
+["Здоровье и спорт",["Стоматология|запись на приём, цены и врачи","Ветеринарная клиника|запись и описание услуг","Психолог|страница специалиста и запись на консультацию","Фитнес-клуб|расписание занятий и онлайн-запись","Студия йоги|расписание и покупка абонемента"]],
+["Еда",["Кафе|меню и бронь столика","Ресторан|меню, бронь и фото зала","Кофейня|меню и карта точек","Доставка еды|каталог с заказом онлайн","Кондитерская|каталог тортов с заказом онлайн"]],
+["Авто",["Автосервис|онлайн-запись и калькулятор ремонта","Шиномонтаж|запись по времени и прайс","Автомойка|запись и абонементы","Детейлинг|галерея до и после и расчёт цены","Автошкола|расписание групп и форма записи"]],
+["Услуги и дом",["Клининг|калькулятор стоимости уборки","Ремонт квартир|портфолио объектов и калькулятор сметы","Грузоперевозки|калькулятор цены и заявка","Юрист|страница услуг, кейсы и заявка","Фотограф|портфолио и бронь даты","Организация праздников|портфолио и расчёт стоимости","Строительство домов|проекты, цены и калькулятор"]],
+["Образование",["Языковая школа|пробный урок и расписание","Репетитор|страница специалиста и запись","Детский центр|программы и запись на пробное","Танцевальная студия|расписание и пробное занятие"]],
+["Другое",["Цветочный магазин|каталог и заказ с доставкой","Гостевой дом|бронирование и калькулятор цены","Турагентство|подбор тура и форма заявки","Агентство недвижимости|каталог объектов и заявка","Свадебный салон|каталог платьев и запись на примерку"]]];
+const OF={};
+$("#cats").innerHTML=CATS.map(([g,a])=>'<div class="cg">'+esc(g)+'</div><div class="pills">'+a.map(s=>{
+ const parts=s.split("|"),n=parts[0],o=parts[1];OF[n.toLowerCase()]=o;
+ return '<button class="pill" data-n="'+esc(n)+'">'+esc(n)+'</button>';
+}).join("")+'</div>').join("")+'<p class="muted" id="tip" style="margin:10px 0 0">Выбери нишу или впиши свою ниже.</p>';
+$("#cats").onclick=e=>{
+ const n=e.target.dataset.n;if(!n)return;
+ ui.niche=n;saveUi();$("#niche").value=n;$("#f-niche").value=n;
+ document.querySelectorAll(".pill[data-n]").forEach(p=>p.classList.toggle("on",p.dataset.n===n));
+ $("#tip").textContent="Что предложить: "+OF[n.toLowerCase()]+".";
+ renderSrc();
+};
+
+/* ================= tools ================= */
+const AUD=["Нет HTTPS","Не адаптирован под телефон","Грузится дольше 3 секунд","Нет заметной кнопки или формы заявки","Нет цен и прайса","Нет отзывов и кейсов","Нет карты и адреса","Нет онлайн-записи или калькулятора","Устаревший дизайн","Нет аналитики (Метрики)"];
+const AUD2P={0:"nossl",1:"mobile",2:"slow",3:"noform",8:"old"};
+const BASE={"Лендинг":25000,"Сайт-визитка (3–5 стр.)":45000,"Корпоративный сайт":90000,"Интернет-магазин":140000};
+const EXTRA={"Дизайн с нуля":15000,"Онлайн-запись или калькулятор":12000,"Интеграция с CRM и почтой":8000,"SEO-основа":10000,"Копирайтинг":8000,"Анимации и 3D":15000};
+const SUPP={"Без поддержки":0,"Базовая: бэкапы и обновления":3000,"Стандарт: правки каждый месяц":6000,"Полная: сайт + SEO и реклама":12000};
+const CHK=[
+ ["Скорость (моб.)",u=>"https://pagespeed.web.dev/analysis?url="+encodeURIComponent(u)+"&form_factor=mobile"],
+ ["PageSpeed (десктоп)",u=>"https://pagespeed.web.dev/analysis?url="+encodeURIComponent(u)],
+ ["SSL-тест",u=>"https://www.ssllabs.com/ssltest/analyze.html?d="+dom(u)],
+ ["Whois",u=>"https://who.is/whois/"+dom(u)],
+ ["Wayback",u=>"https://web.archive.org/web/*/"+dom(u)],
+ ["BuiltWith",u=>"https://builtwith.com/"+dom(u)],
+ ["Google: что видят",u=>G("site:"+dom(u))]
+];
+const OBJ=[
+["«Дорого»","Понимаю. Давайте от обратного: сколько вам сейчас стоит один клиент и сколько заявок в месяц вы хотите? Если сайт приносит хотя бы 2–3 заявки в месяц, он окупается за пару месяцев. Считать будем на ваших цифрах, не на моих."],
+["«У нас уже есть сайт»","Видел, да. Вопрос не в наличии, а в том, что он делает. Я открыл его с телефона: [конкретика — скорость, нет кнопки заявки, старый дизайн]. Могу бесплатно прислать разбор из 5 пунктов — посмотрите, стоит ли что-то менять."],
+["«Нам и так звонят»","Отлично, это хорошая база. Но звонят те, кто уже вас знает. Сайт приводит тех, кто ищет впервые — их сейчас забирают конкуренты из топа. Это не замена сарафану, а вторая половина потока."],
+["«Племянник / знакомый сделает»","Нормально, это частая история. Тогда оставлю вам чек-лист из 10 пунктов, по которому можно проверить результат. Если что-то не сойдётся или понадобится помощь — я на связи."],
+["«Нам некогда»","Понимаю, у вас бизнес. Не отнимаю время: пришлю разбор в сообщении, посмотрите когда удобно. Если неактуально — просто не отвечайте, больше не напишу."],
+["«Пришлите коммерческое предложение»","Пришлю, но чтобы не писать наугад — два вопроса: какие заявки вам нужны и есть ли сейчас сайт или страница? Сделаю КП под ваш случай, а не шаблон."],
+["«Уже работали с разработчиками»","Понимаю настороженность. Расскажите, что не устроило — сроки, результат, пропали после сдачи? Я как раз делаю так, чтобы сайт можно было править самому и не зависеть от исполнителя."],
+["«Надо подумать»","Конечно, это правильный подход. Давайте я через три дня напишу — если передумаете, просто скажите, и я не буду больше напоминать."],
+["«Сейчас нет денег»","Понимаю. Тогда можно с малого: сначала одна услуга и лендинг на неё, без большого бюджета. Или растянем на два этапа. Скажите сумму, которая комфортна, — подберу, что в неё влезет."],
+["«А какие гарантии?»","Гарантия — поэтапная оплата: платите после того, как посмотрели результат по этапу. Плюс две недели бесплатных правок после запуска и договор, где прописаны сроки и объём."]
+];
+function opts(o){return Object.keys(o).map(k=>'<option>'+esc(k)+'</option>').join("")}
+function buildTools(){
+ $("#tools").innerHTML=
+ '<div class="card"><b>Быстрые проверки сайта</b><p class="muted">Вставь адрес и открой нужный отчёт: скорость на телефоне, сертификат, возраст домена, на чём сделан сайт.</p>'+
+ '<input id="cu" placeholder="site.ru" style="margin-top:8px"><div class="acts">'+
+ CHK.map((c,i)=>'<button class="g" data-ck="'+i+'">'+esc(c[0])+' ↗</button>').join("")+'</div></div>'+
+ '<div class="card"><b>Аудит сайта: чек-лист</b><div id="aud">'+
+ AUD.map((a,i)=>'<label class="ck"><input type="checkbox" data-ai="'+i+'">'+esc(a)+'</label>').join("")+
+ '</div><p id="audr" class="hot"></p>'+
+ '<div class="row" style="margin-top:8px"><select id="audLead"><option value="">— выбери лида —</option></select><button class="g" id="audTo" style="flex:0 0 auto">Записать в лид</button></div>'+
+ '<p class="muted">Чем больше пунктов отмечено, тем сильнее аргумент в разговоре. Проблемы можно сразу записать в карточку лида.</p></div>'+
+ '<div class="card"><b>Калькулятор цены</b><div class="row" style="margin:8px 0">'+
+ '<div><label class="l">Тип</label><select id="ct">'+opts(BASE)+'</select></div>'+
+ '<div><label class="l">Срочность</label><select id="cs"><option value="1">Обычная</option><option value="1.3">Срочно (+30%)</option></select></div>'+
+ '<div><label class="l">Твой коэффициент</label><input id="cm" type="number" step="0.1" value="1"></div>'+
+ '<div><label class="l">Поддержка</label><select id="csm">'+opts(SUPP)+'</select></div></div>'+
+ '<div id="ce">'+Object.keys(EXTRA).map(k=>'<label class="ck"><input type="checkbox" value="'+esc(k)+'">'+esc(k)+'</label>').join("")+'</div>'+
+ '<p><b id="cp"></b></p><p class="muted" id="cpm"></p><p class="muted">Ориентир в ₽. Подстрой под свой рынок коэффициентом.</p></div>'+
+ '<div class="card"><b>План касаний</b><p class="muted" style="margin:6px 0 0">День 0: первое сообщение с конкретной проблемой. День 3: короткое напоминание с примером. День 7: бесплатный мини-разбор сайта. День 14: последнее сообщение. В карточке лида кнопки «Через 3 / 7 / 14» ставят дату сами, просроченные подсвечиваются.</p></div>'+
+ '<div class="card"><b>Возражения и ответы</b><p class="muted">Короткие ответы на то, что слышишь чаще всего.</p><div style="margin-top:8px">'+
+ OBJ.map(([q,a])=>'<details class="acc"><summary>'+esc(q)+'</summary><p>'+esc(a)+'</p></details>').join("")+'</div></div>'+
+ '<div class="card"><b>Данные и бэкап</b><p class="muted" id="dbinfo"></p><div class="acts">'+
+ '<button class="g" id="expJson">Скачать бэкап JSON</button>'+
+ '<button class="g" id="impJson">Загрузить JSON</button>'+
+ '<button class="g" id="expCsv2">Скачать CSV</button>'+
+ '<button class="g danger" id="reset">Удалить все лиды</button></div>'+
+ '<input type="file" id="impFile" accept=".json,application/json" class="hide"></div>';
+}
+function calc(){
+ const base=Number(BASE[$("#ct").value])||0;
+ let one=base;
+ $$("#ce input:checked").forEach(i=>{one+=Number(EXTRA[i.value])||0});
+ const k=(Number($("#cm").value)||1)*(Number($("#cs").value)||1);
+ one=one*k;
+ const m=Number(SUPP[$("#csm").value])||0;
+ const r=x=>Math.round(x/1000)*1000;
+ $("#cp").textContent="Разово: от "+fmtN(r(one*0.85))+" до "+fmtN(r(one*1.2))+" ₽";
+ $("#cpm").textContent=m
+  ?("Поддержка: "+fmtN(m)+" ₽/мес · "+fmtN(m*12)+" ₽/год. Первый год: "+fmtN(r(one*0.85)+m*12)+"–"+fmtN(r(one*1.2)+m*12)+" ₽")
+  :"Без ежемесячного платежа.";
+}
+function aud(){
+ const n=$$("#aud input:checked").length;
+ $("#audr").textContent=n?"Найдено проблем: "+n+" из "+AUD.length+(n>=4?". Сильный аргумент для питча.":""):"";
+}
+function fillAuditLeads(){
+ const sel=$("#audLead");if(!sel)return;
+ const cur=sel.value;
+ sel.innerHTML='<option value="">— выбери лида —</option>'+leads.map(l=>'<option value="'+String(l.id)+'">'+esc(l.name)+'</option>').join("");
+ if(cur)sel.value=cur;
+}
+function auditToLead(l,checked){
+ const idx=checked.map(Number);
+ const mapping=idx.map(i=>AUD2P[i]).filter(Boolean);
+ idx.forEach(i=>{if(!AUD2P[i])l.note=(l.note?l.note+" · ":"")+AUD[i]});
+ mapping.forEach(p=>{if(l.probs.indexOf(p)<0)l.probs.push(p)});
+ const extra=idx.filter(i=>!AUD2P[i]).map(i=>AUD[i]);
+ log(l,"Аудит: "+idx.length+" проблем"+(extra.length?" · "+extra.join(", "):""));
+ return true;
+}
+buildTools();
+$("#ct").onchange=$("#cs").onchange=$("#csm").onchange=$("#cm").oninput=calc;
+$("#tools").addEventListener("change",e=>{
+ if(e.target.closest("#aud")){aud();return}
+ if(e.target.closest("#ce")||e.target.id==="ct"||e.target.id==="csm"||e.target.id==="cs"||e.target.id==="cm")calc();
+});
+$("#ce").addEventListener("change",calc);
+$("#cm").addEventListener("input",calc);
+$("#tools").addEventListener("click",e=>{
+ const ck=e.target.closest("[data-ck]");
+ if(ck){
+  let u=$("#cu").value.trim();
+  if(!u){toast("Вставь адрес сайта");$("#cu").focus();return}
+  window.open(CHK[Number(ck.dataset.ck)][1](siteUrl(u)),"_blank");return;
+ }
+ if(e.target.id==="audTo"){
+  const id=$("#audLead").value;
+  if(!id){toast("Выбери лида");return}
+  const l=findLead(id);if(!l){toast("Лид не найден");return}
+  const checked=$$("#aud input:checked").map(i=>i.dataset.ai);
+  if(!checked.length){toast("Отметь пункты чек-листа");return}
+  auditToLead(l,checked);
+  saveLeads();renderLeads();fillAuditLeads();toast("Записано в «"+l.name+"»");return;
+ }
+ if(e.target.id==="expJson"){
+  const data={app:"client-radar",v:2,exported:new Date().toISOString(),leads:leads};
+  downloadFile("client-radar-"+today()+".json",JSON.stringify(data,null,2),"application/json;charset=utf-8");
+  LS.set("radar-backup-at",Date.now());info();toast("Бэкап скачан");
+  return;
+ }
+ if(e.target.id==="impJson"){$("#impFile").click();return}
+ if(e.target.id==="expCsv2"){
+  if(!leads.length){toast("Лидов пока нет");return}
+  downloadFile("leads-"+today()+".csv","\ufeff"+csvText(),"text/csv;charset=utf-8");toast("CSV скачан");return;
+ }
+ if(e.target.id==="reset"){
+  if(!leads.length){toast("Уже пусто");return}
+  if(!confirm("Удалить все "+leads.length+" лидов? Есть бэкап?"))return;
+  if(!confirm("Точно? Это необратимо."))return;
+  leads=[];saveLeads();renderLeads();fillAuditLeads();info();toast("Все лиды удалены");return;
+ }
+});
+$("#impFile").onchange=e=>{
+ const f=e.target.files&&e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const d=JSON.parse(r.result);
+   const arr=Array.isArray(d)?d:(d.leads||[]);
+   if(!arr.length){toast("В файле нет лидов");return}
+   let add=0,upd=0;
+   arr.map(norm).forEach(x=>{
+    const ex=findLead(x.id);
+    if(ex){Object.assign(ex,x);upd++}else{leads.push(x);add++}
+   });
+   leads.sort((a,b)=>(b.created||0)-(a.created||0));
+   saveLeads();renderLeads();fillAuditLeads();info();
+   toast("Импорт: +"+add+" новых, "+upd+" обновлено");
+  }catch(err){toast("Не удалось прочитать JSON")}
+ };
+ r.readAsText(f);
+ e.target.value="";
+};
+function info(){
+ const el=$("#dbinfo");if(!el)return;
+ const b=Number(LS.get("radar-backup-at",0))||0;
+ el.textContent="Лидов: "+leads.length+" · Последний бэкап: "+(b?dts(b):"ни разу")+
+  (leads.length&&(!b||(Date.now()-b)>14*864e5)?" · Пора сделать бэкап: данные живут только в браузере.":"");
+}
+
+/* ================= datalists / pwa ================= */
+$("#srclist").innerHTML=FLAT.map(s=>'<option value="'+esc(s.t)+'">').join("")+
+ Object.keys(ST).map(k=>'<option value="'+esc(ST[k])+'">').join("");
+$("#f-niche").value=ui.niche||"";
+
+(function pwa(){
+ const ICON='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="100" fill="#2f6f4f"/><g fill="none" stroke="#fff" stroke-width="20" opacity=".85"><circle cx="256" cy="256" r="160"/><circle cx="256" cy="256" r="100"/><circle cx="256" cy="256" r="44"/></g><path d="M256 256 L372 196" stroke="#fff" stroke-width="20" stroke-linecap="round"/><circle cx="256" cy="256" r="14" fill="#fff"/></svg>';
+ const iconUrl="data:image/svg+xml,"+encodeURIComponent(ICON);
+ try{
+  const mf={name:"Клиент-радар",short_name:"Радар",start_url:".",scope:".",display:"standalone",background_color:"#f6f5f1",theme_color:"#2f6f4f",icons:[{src:iconUrl,sizes:"any",type:"image/svg+xml",purpose:"any"}]};
+  const lnk=document.createElement("link");lnk.rel="manifest";
+  lnk.href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:"application/manifest+json"}));
+  document.head.appendChild(lnk);
+  const ic=document.createElement("link");ic.rel="icon";ic.href=iconUrl;document.head.appendChild(ic);
+  const ai=document.createElement("link");ai.rel="apple-touch-icon";ai.href=iconUrl;document.head.appendChild(ai);
+ }catch(e){}
+})();
+
+/* ================= start ================= */
+applyTheme(ui.theme||"auto");
+renderSrc();
+renderLeads();
+calc();
+aud();
+info();
+</script>
+</body>
+</html>
