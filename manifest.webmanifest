@@ -1,14 +1,14 @@
 {
   "id": "./",
-  "name": "Клиент-радар — Sales Workspace",
+  "name": "Клиент-радар — Lime Terminal",
   "short_name": "Клиент-радар",
-  "description": "Поиск клиентов и личная CRM для веб-разработчика.",
+  "description": "Поиск клиентов, Kanban и личная CRM для веб-разработчика.",
   "lang": "ru",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#111729",
-  "theme_color": "#111729",
+  "background_color": "#0d120e",
+  "theme_color": "#0d120e",
   "icons": [
     {
       "src": "./icon-192.png",

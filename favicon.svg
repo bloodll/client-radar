@@ -1,15 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Клиент-радар">
- <defs>
-  <linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#aa9cff"/><stop offset="0.5" stop-color="#7565ef"/><stop offset="1" stop-color="#4b4cd7"/></linearGradient>
-  <radialGradient id="glow"><stop stop-color="#ffffff" stop-opacity="0.18"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
- </defs>
- <rect width="512" height="512" rx="112" fill="#111729"/>
- <rect x="26" y="26" width="460" height="460" rx="98" fill="url(#grad)"/>
- <circle cx="256" cy="256" r="164" fill="url(#glow)"/>
- <g fill="none" stroke="#ffffff" stroke-width="14" opacity="0.86">
-  <circle cx="256" cy="256" r="153"/><circle cx="256" cy="256" r="100"/><circle cx="256" cy="256" r="47"/>
- </g>
- <path d="M256 256 L363 140" stroke="#fff" stroke-width="23" stroke-linecap="round"/>
- <circle cx="363" cy="140" r="21" fill="#e4fff5"/>
- <circle cx="256" cy="256" r="17" fill="#fff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Клиент-радар Lime Terminal">
+<defs><linearGradient id="lime" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D9F99D"/><stop offset="0.5" stop-color="#A3E635"/><stop offset="1" stop-color="#65A30D"/></linearGradient><radialGradient id="ambient"><stop stop-color="#2A3A1A"/><stop offset="1" stop-color="#101713"/></radialGradient></defs>
+<rect width="512" height="512" rx="116" fill="#101713"/>
+<rect x="24" y="24" width="464" height="464" rx="99" fill="url(#ambient)" stroke="#3F5422" stroke-width="6"/>
+<circle cx="256" cy="256" r="160" fill="none" stroke="#536F33" stroke-width="8"/>
+<circle cx="256" cy="256" r="115" fill="none" stroke="#7AA532" stroke-width="11"/>
+<circle cx="256" cy="256" r="64" fill="none" stroke="#B7EE56" stroke-width="13"/>
+<path d="M256 256L374 132" stroke="url(#lime)" stroke-width="25" stroke-linecap="round"/>
+<circle cx="374" cy="132" r="23" fill="#D9F99D"/>
+<circle cx="256" cy="256" r="19" fill="#F7FEE7"/>
 </svg>
