@@ -80,3 +80,22 @@ async function testNetwork(){
  console.log('PASS: failover, invalid area, HTML response, cancellation, offline selection');
 }
 testNetwork().catch(error=>{console.error(error);process.exitCode=1});
+
+const ui = {'#histQuery':{value:''},'#histKind':{value:''},'#scanHistory':{}};
+const historyContext=vm.createContext({
+ $:id=>ui[id],esc:String,scanNorm:v=>v.toLowerCase(),scanCurrent:null,scanStore:()=>true,
+ scanHistory:[{city:'Краснодар',niche:'Парикмахерская',rows:[{contacts:{vk:['link']}}],at:1}]
+});
+vm.runInContext(range('function historyKind(', 'function scanStore('),historyContext);
+historyContext.recordFailure('Кафе','Казань',{aborted:true},1);
+assert.match(ui['#scanHistory'].innerHTML,/Отменено/);
+ui['#histQuery'].value='красно';
+historyContext.renderHistory();
+assert.match(ui['#scanHistory'].innerHTML,/Краснодар/);
+assert.doesNotMatch(ui['#scanHistory'].innerHTML,/Казань/);
+ui['#histQuery'].value='';
+ui['#histKind'].value='failed';
+historyContext.renderHistory();
+assert.doesNotMatch(ui['#scanHistory'].innerHTML,/Краснодар/);
+assert.match(ui['#scanHistory'].innerHTML,/Повторить/);
+console.log('PASS: history, search by city, failed request filter');
