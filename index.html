@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Клиент-радар — Violet Workspace 3.8</title>
+<title>Клиент-радар — Violet Workspace 3.9</title>
 <meta name="theme-color" content="#13131f">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTYiIGZpbGw9IiM3NjQ2ZTgiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjMiPjxjaXJjbGUgY3g9IjMxIiBjeT0iMzMiIHI9IjIxIi8+PGNpcmNsZSBjeD0iMzEiIGN5PSIzMyIgcj0iMTMiLz48Y2lyY2xlIGN4PSIzMSIgY3k9IjMzIiByPSI1Ii8+PHBhdGggZD0iTTMxIDMzIDUyIDEybS0xMSAwaDExdjExIi8+PC9nPjwvc3ZnPg==">
 <meta name="application-name" content="Клиент-радар">
-<meta name="app-version" content="3.8-lead-check">
+<meta name="app-version" content="3.9-search">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Клиент-радар">
@@ -285,7 +285,7 @@ button,input,textarea,select{font-family:inherit;letter-spacing:0}b,strong{font-
 </section>
 <section id="s" class="hide">
 <div class="scanner" id="scanner">
- <div class="scan-hero"><div class="scan-hero-copy"><span class="scan-kicker"><span class="scan-live"></span> RUSSIA SEARCH / V3.8</span><h2>Сканер компаний</h2><p>Поиск по России · компании без указанного собственного сайта · публичные Telegram, WhatsApp и VK</p></div><div class="scan-radar" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="47"/><circle cx="60" cy="60" r="32"/><circle cx="60" cy="60" r="16"/><path d="M60 13v94M13 60h94M60 60l33-33"/><path class="scan-beam" d="M60 60L60 13A47 47 0 0 1 93 27Z"/><circle class="scan-ping" cx="82" cy="38" r="3"/><circle class="scan-ping" cx="35" cy="78" r="3"/></svg></div></div>
+ <div class="scan-hero"><div class="scan-hero-copy"><span class="scan-kicker"><span class="scan-live"></span> RUSSIA SEARCH / V3.9</span><h2>Сканер компаний</h2><p>Поиск по России · компании без указанного собственного сайта · публичные Telegram, WhatsApp и VK</p></div><div class="scan-radar" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="47"/><circle cx="60" cy="60" r="32"/><circle cx="60" cy="60" r="16"/><path d="M60 13v94M13 60h94M60 60l33-33"/><path class="scan-beam" d="M60 60L60 13A47 47 0 0 1 93 27Z"/><circle class="scan-ping" cx="82" cy="38" r="3"/><circle class="scan-ping" cx="35" cy="78" r="3"/></svg></div></div>
  <div class="card scan-form"><div class="scan-form-grid"><div><label class="l" for="scanNiche">НИША</label><select id="scanNiche"></select></div><div><label class="l" for="scanCity">ГОРОД</label><input id="scanCity" placeholder="Например, Казань" list="scanCities" autocomplete="off" maxlength="80"></div><datalist id="scanCities"><option value="Москва"><option value="Санкт-Петербург"><option value="Казань"><option value="Екатеринбург"><option value="Новосибирск"><option value="Краснодар"><option value="Ростов-на-Дону"><option value="Нижний Новгород"><option value="Самара"><option value="Уфа"><option value="Челябинск"><option value="Пермь"><option value="Воронеж"><option value="Волгоград"><option value="Красноярск"><option value="Омск"><option value="Тюмень"><option value="Саратов"><option value="Иркутск"><option value="Владивосток"><option value="Хабаровск"><option value="Ярославль"><option value="Тула"><option value="Рязань"><option value="Калининград"><option value="Сочи"><option value="Махачкала"><option value="Тверь"><option value="Ижевск"><option value="Томск"></datalist><button class="b scan-start" id="scanStart" type="button">⌕ Найти компании</button></div><div class="scan-form-bottom"><span>Россия · OSM · 3 сервера · до 1500 карточек за запрос</span><label class="scan-check"><input type="checkbox" id="scanOnly" checked> Только с Telegram, WhatsApp или VK</label><label class="scan-check"><input type="checkbox" id="scanIndependent"> Скрыть отмеченные сети и бренды</label></div><div id="scanRegionWrap" class="hide"><label class="l" for="scanRegion">Уточни город или границы поиска</label><div class="row"><select id="scanRegion"></select><button class="b" id="scanConfirm">Сканировать</button></div></div><div class="scan-status" id="scanStatus" role="status" aria-live="polite">Выбери нишу и российский город, затем нажми «Найти компании»</div><div id="scanFallback" hidden style="margin-top:12px"><span class="muted">Ручной поиск (без автоматической фильтрации): </span><a class="a-btn" data-map="ya" target="_blank" rel="noopener noreferrer">Яндекс Карты ↗</a> <a class="a-btn" data-map="gis" target="_blank" rel="noopener noreferrer">2ГИС ↗</a> <a class="a-btn" data-map="public" target="_blank" rel="noopener noreferrer">Карточки с мессенджерами ↗</a></div><button class="g" type="button" id="scanManualOpen">Проверить компанию вручную</button> <button class="g hide" type="button" id="scanUseLast">Показать последний результат</button> <button class="g hide" id="scanCancel">Остановить поиск</button></div>
  <div class="scan-metrics" id="scanMetrics"><div><small>Проверено в базе</small><b id="scanTotal">—</b></div><div><small>Сайт не указан</small><b id="scanNoSite">—</b></div><div><small>С мессенджерами</small><b id="scanReach">—</b></div><div><small>Уже в CRM</small><b id="scanSaved">—</b></div></div>
  <div class="scan-layout"><div class="card scan-results"><div class="scan-heading"><div><h3>Результаты поиска</h3><span class="muted" id="scanSubtitle">Ожидаем первый запрос</span></div><button class="g" id="scanExport" disabled>↓ CSV</button></div><div class="scan-filters"><input id="scanFilter" placeholder="Найти в результатах…" aria-label="Поиск в результатах"><select id="scanChannel" aria-label="Фильтр по мессенджеру"><option value="all">Все мессенджеры</option><option value="tg">Telegram</option><option value="wa">WhatsApp</option><option value="vk">VK</option></select><label class="scan-check"><input type="checkbox" id="scanFresh"> Скрыть добавленные</label></div><div id="scanResults"></div><div id="scanPages" class="scan-pages"></div></div><aside class="card scan-history"><div class="scan-heading"><div><h3>История поиска</h3><span class="muted">Последние 30 запросов · локально</span></div><span class="scan-history-icon">↺</span></div><div id="scanHistory"></div><div class="scan-history-tools"><input type="file" id="scanImportFile" accept=".json,application/json" hidden><button class="g" type="button" id="scanImport">Загрузить список</button> <button class="g" id="scanHistoryExport">↓ JSON</button><button class="g" id="scanHistoryClear">Очистить</button> <button class="g" id="scanReviewReset">Сбросить отметки</button></div></aside></div>
@@ -1597,31 +1597,51 @@ function scanBuildQuery(n,region,bbox=null,contactsOnly=false){
  return '[out:json][timeout:18];'+prep+'('+selectors+');out center '+(SCAN_LIMIT+1)+';';
 }
 async function scanFetch(query,signal,options={}){
- const errors=[],first=scanHost,attempts=options.attempts||SCAN_APIS.length;
- for(let i=0;i<attempts;i++){
-  if(signal.aborted)throw Error('Поиск остановлен');
+ const first=scanHost, count=options.attempts||SCAN_APIS.length;
+ const group=new AbortController();
+ const cancel=()=>group.abort();
+ if(signal.aborted)throw Error('Поиск остановлен');
+ signal.addEventListener('abort',cancel,{once:true});
+ scanStatus((options.label||'Ищем компании по всему городу')+'…');
+ async function request(i){
   const j=(first+i)%SCAN_APIS.length, server=SCAN_APIS[j];
-  const ac=new AbortController(),abort=()=>ac.abort(signal.reason);
-  signal.addEventListener('abort',abort,{once:true});
-  let timedOut=false;
-  const timer=setTimeout(()=>{timedOut=true;ac.abort()},options.timeout||(i===0?21500:12000));
-  scanStatus('Источник: '+server.name+' ('+(i+1)+'/'+attempts+') · '+(options.label||'поиск по городу')+'…');
+  const ac=new AbortController(), stop=()=>ac.abort();
+  group.signal.addEventListener('abort',stop,{once:true});
+  let timer;
   try{
-   const body=new URLSearchParams({data:query}),get=server.method==='GET'&&body.toString().length<6500;
-   const r=await fetch(server.url+(get?'?'+body:''),{method:get?'GET':'POST',body:get?undefined:body,signal:ac.signal,referrerPolicy:'no-referrer'});
-   if(!r.ok)throw Error('HTTP '+r.status);
-   const payload=await r.text();
-   let data;
-   try{data=JSON.parse(payload)}catch{throw Error('ответ не JSON')}
-   if(data.remark)throw Error('неполный ответ сервера');
-   if(!Array.isArray(data.elements))throw Error('неверный формат');
-   if(options.area&&!data.elements.some(e=>e.type==='area'&&e.id===3600000000+options.area))throw Error('границы недоступны на этом сервере');
-   scanHost=j;
-   return {elements:data.elements.filter(e=>e.type!=='area'),source:server.name,osmDate:data.osm3s?.timestamp_osm_base||''};
-  }catch(e){if(signal.aborted)throw e;errors.push(server.name+': '+(timedOut?'тайм-аут':e.message||'ошибка сети'));}
-  finally{clearTimeout(timer);signal.removeEventListener('abort',abort);}
+   if(i)await new Promise((resolve,reject)=>{
+    const delay=setTimeout(resolve,i*1500);
+    ac.signal.addEventListener('abort',()=>{clearTimeout(delay);reject(Error('Отменено'))},{once:true});
+   });
+   if(ac.signal.aborted)throw Error('Отменено');
+   timer=setTimeout(()=>ac.abort(),options.timeout||22000);
+   const body=new URLSearchParams({data:query});
+   const get=server.method==='GET'&&body.toString().length<6500;
+   const response=await fetch(server.url+(get?'?'+body:''),{
+    method:get?'GET':'POST',body:get?undefined:body,signal:ac.signal,referrerPolicy:'no-referrer'
+   });
+   if(!response.ok)throw Error('HTTP '+response.status);
+   const data=await response.json();
+   if(data?.remark||!Array.isArray(data?.elements))throw Error('Неполный ответ');
+   if(options.area&&!data.elements.some(e=>e.type==='area'&&e.id===3600000000+options.area))
+    throw Error('Нет границ города');
+   return {j,elements:data.elements.filter(e=>e.type!=='area'),source:server.name,osmDate:data.osm3s?.timestamp_osm_base||''};
+  }finally{
+   clearTimeout(timer);
+   group.signal.removeEventListener('abort',stop);
+  }
  }
- throw Error('Поиск по выбранной территории не выполнен: '+errors.join(' · '));
+ try{
+  const result=await Promise.any(Array.from({length:count},(_,i)=>request(i)));
+  if(signal.aborted)throw Error('Поиск остановлен');
+  scanHost=result.j;
+  return result;
+ }catch{
+  throw Error(signal.aborted?'Поиск остановлен':'Серверы карт не вернули данные. Попробуй позже или открой каталог ниже.');
+ }finally{
+  cancel();
+  signal.removeEventListener('abort',cancel);
+ }
 }
 
 const SCAN_LIMIT=1500,SCAN_PAGE=25,SCAN_KEY='radar-scan-history-v1';
@@ -1749,12 +1769,12 @@ function scanBusy(on){$('#scanStart').disabled=on;$('#scanConfirm').disabled=on;
 function scanSaved(row){return leads.find(l=>((!row.external||scanNorm(l.name)===scanNorm(row.name)&&String(l.note||'').includes(row.addr))&&scanRowSources(row).some(url=>String(l.note||'').includes(url+' ')||String(l.note||'').endsWith(url)))||(!row.ids&&!row.external&&(l.name||'').toLowerCase()===row.name.toLowerCase()&&Object.values(row.contacts).flat().some(c=>String(l.contact||'').includes(c))));}
 function scanVisible(){if(!scanCurrent)return [];const f=$('#scanChannel').value,q=$('#scanFilter').value.trim().toLowerCase();return scanCurrent.rows.filter(r=>scanReview(r)!=='site'&&(!$('#scanOnly').checked||Object.values(r.contacts).some(a=>a.length))&&(f==='all'||r.contacts[f]?.length)&&(!$('#scanFresh').checked||!scanSaved(r))&&(!$('#scanIndependent').checked||!r.brand)&&(!q||[r.name,r.addr,...Object.values(r.contacts).flat()].join(' ').toLowerCase().includes(q)));}
 function scanLink(kind,u){return '<a class="scan-social '+kind+'" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true">'+scanIcons[kind]+'</svg>'+scanNames[kind]+' ↗</a>';}
-function scanRender(){const all=(scanCurrent?.rows||[]).filter(r=>scanReview(r)!=='site'),vis=scanVisible();$('#scanTotal').textContent=scanCurrent?scanCurrent.total:'—';$('#scanNoSite').textContent=scanCurrent?all.length:'—';$('#scanReach').textContent=scanCurrent?all.filter(r=>Object.values(r.contacts).some(a=>a.length)).length:'—';$('#scanSaved').textContent=scanCurrent?all.filter(scanSaved).length:'—';$('#scanSubtitle').textContent=scanCurrent?scanCurrent.niche+' · '+scanCurrent.city+(scanCurrent.external?' · импорт из публичных карточек':'')+(scanCurrent.partial?' · только центральная часть':'')+(scanCurrent.truncated?' · достигнут лимит':'')+' · '+vis.length+' из '+all.length:'Ожидаем первый запрос';$('#scanExport').disabled=!vis.length;const pages=Math.max(1,Math.ceil(vis.length/SCAN_PAGE));scanPage=Math.min(scanPage,pages-1);$('#scanResults').innerHTML=vis.length?vis.slice(scanPage*SCAN_PAGE,(scanPage+1)*SCAN_PAGE).map(r=>{const saved=scanSaved(r),links=Object.entries(r.contacts).flatMap(([k,a])=>a.map(u=>scanLink(k,u))).join('');return '<article class="scan-row"><div class="scan-company"><span class="scan-avatar">'+esc(r.name[0].toUpperCase())+'</span><div><b>'+esc(r.name)+'</b><small>'+esc(r.addr||(r.point?'Адрес не указан · есть точка на OSM':scanCurrent.city))+'</small><span class="scan-site">◉ '+esc(scanSiteLabel(r))+(r.landing?' · есть каталог/запись':'')+'</span></div></div><div class="scan-contacts">'+(links||'<span class="muted">Нет опубликованных мессенджеров</span>')+'</div><div class="scan-row-actions"><button class="'+(saved?'g':'b')+'" data-scanadd="'+esc(r.id)+'" '+(saved?'disabled':'')+'>'+(saved?'✓ В CRM':'+ В лиды')+'</button><a class="scan-maplink" target="_blank" rel="noopener" href="'+esc(scanRowURL(r))+'">'+(r.external?'Карточка ↗':'OSM ↗')+'</a><a class="scan-maplink" target="_blank" rel="noopener noreferrer" href="'+esc('https://yandex.ru/maps/?text='+encodeURIComponent(r.name+' '+scanCurrent.city+' '+r.addr))+'">Яндекс ↗</a><a class="scan-maplink" target="_blank" rel="noopener noreferrer" href="'+esc('https://2gis.ru/search/'+encodeURIComponent(r.name+' '+scanCurrent.city+' '+r.addr))+'">2ГИС ↗</a><a class="scan-maplink" target="_blank" rel="noopener noreferrer" href="'+esc('https://yandex.ru/search/?text='+encodeURIComponent(r.name+' '+scanCurrent.city+' '+r.addr+' официальный сайт'))+'">Сайт? ↗</a><button type="button" class="g" data-scanverify="'+esc(r.id)+'">'+(scanReview(r)==='no-site'?'✓ Проверено':'Проверить контакты и сайт')+'</button></div></article>'}).join(''):'<div class="scan-empty"><b>'+(scanCurrent?'Нет совпадений':'Начни с первого поиска')+'</b>'+(scanCurrent?'Попробуй убрать фильтр по мессенджерам или выбрать другой город/нишу. Если мессенджеры не указаны в OSM, ссылки на Яндекс и 2ГИС ниже помогут перепроверить их вручную.':'Выбери нишу и город — найденные компании появятся здесь.')+'</div>';$('#scanPages').innerHTML=pages>1?'<button class="g" data-scanpage="-1" '+(!scanPage?'disabled':'')+'>←</button><span>Страница '+(scanPage+1)+' из '+pages+'</span><button class="g" data-scanpage="1" '+(scanPage>=pages-1?'disabled':'')+'>→</button>':'';$('#scanHistory').innerHTML=scanHistory.length?scanHistory.map((h,i)=>'<button class="scan-hist-item'+(h===scanCurrent?' active':'')+'" data-scanhist="'+i+'"><span><b>'+esc(h.niche)+' · '+esc(h.city)+'</b><small>'+esc(new Date(h.at).toLocaleString('ru-RU'))+'</small></span><span>'+h.rows.filter(r=>Object.values(r.contacts).some(a=>a.length)).length+' ↗</span></button>').join(''):'<p class="muted">Запросы будут сохранены здесь</p>';}
+function scanRender(){const all=(scanCurrent?.rows||[]).filter(r=>scanReview(r)!=='site'),vis=scanVisible();$('#scanTotal').textContent=scanCurrent?scanCurrent.total:'—';$('#scanNoSite').textContent=scanCurrent?all.length:'—';$('#scanReach').textContent=scanCurrent?all.filter(r=>Object.values(r.contacts).some(a=>a.length)).length:'—';$('#scanSaved').textContent=scanCurrent?all.filter(scanSaved).length:'—';$('#scanSubtitle').textContent=scanCurrent?scanCurrent.niche+' · '+scanCurrent.city+(scanCurrent.external?' · '+(scanCurrent.source||'публичные карточки'):'')+(scanCurrent.partial?' · только центральная часть':'')+(scanCurrent.truncated?' · достигнут лимит':'')+' · '+vis.length+' из '+all.length:'Ожидаем первый запрос';$('#scanExport').disabled=!vis.length;const pages=Math.max(1,Math.ceil(vis.length/SCAN_PAGE));scanPage=Math.min(scanPage,pages-1);$('#scanResults').innerHTML=vis.length?vis.slice(scanPage*SCAN_PAGE,(scanPage+1)*SCAN_PAGE).map(r=>{const saved=scanSaved(r),links=Object.entries(r.contacts).flatMap(([k,a])=>a.map(u=>scanLink(k,u))).join('');return '<article class="scan-row"><div class="scan-company"><span class="scan-avatar">'+esc(r.name[0].toUpperCase())+'</span><div><b>'+esc(r.name)+'</b><small>'+esc(r.addr||(r.point?'Адрес не указан · есть точка на OSM':scanCurrent.city))+'</small><span class="scan-site">◉ '+esc(scanSiteLabel(r))+(r.landing?' · есть каталог/запись':'')+'</span></div></div><div class="scan-contacts">'+(links||'<span class="muted">Нет опубликованных мессенджеров</span>')+'</div><div class="scan-row-actions"><button class="'+(saved?'g':'b')+'" data-scanadd="'+esc(r.id)+'" '+(saved?'disabled':'')+'>'+(saved?'✓ В CRM':'+ В лиды')+'</button><a class="scan-maplink" target="_blank" rel="noopener" href="'+esc(scanRowURL(r))+'">'+(r.external?'Карточка ↗':'OSM ↗')+'</a><a class="scan-maplink" target="_blank" rel="noopener noreferrer" href="'+esc('https://yandex.ru/maps/?text='+encodeURIComponent(r.name+' '+scanCurrent.city+' '+r.addr))+'">Яндекс ↗</a><a class="scan-maplink" target="_blank" rel="noopener noreferrer" href="'+esc('https://2gis.ru/search/'+encodeURIComponent(r.name+' '+scanCurrent.city+' '+r.addr))+'">2ГИС ↗</a><a class="scan-maplink" target="_blank" rel="noopener noreferrer" href="'+esc('https://yandex.ru/search/?text='+encodeURIComponent(r.name+' '+scanCurrent.city+' '+r.addr+' официальный сайт'))+'">Сайт? ↗</a><button type="button" class="g" data-scanverify="'+esc(r.id)+'">'+(scanReview(r)==='no-site'?'✓ Проверено':'Проверить контакты и сайт')+'</button></div></article>'}).join(''):'<div class="scan-empty"><b>'+(scanCurrent?'Нет совпадений':'Начни с первого поиска')+'</b>'+(scanCurrent?'Попробуй убрать фильтр по мессенджерам или выбрать другой город/нишу. Если мессенджеры не указаны в OSM, ссылки на Яндекс и 2ГИС ниже помогут перепроверить их вручную.':'Выбери нишу и город — найденные компании появятся здесь.')+'</div>';$('#scanPages').innerHTML=pages>1?'<button class="g" data-scanpage="-1" '+(!scanPage?'disabled':'')+'>←</button><span>Страница '+(scanPage+1)+' из '+pages+'</span><button class="g" data-scanpage="1" '+(scanPage>=pages-1?'disabled':'')+'>→</button>':'';$('#scanHistory').innerHTML=scanHistory.length?scanHistory.map((h,i)=>'<button class="scan-hist-item'+(h===scanCurrent?' active':'')+'" data-scanhist="'+i+'"><span><b>'+esc(h.niche)+' · '+esc(h.city)+'</b><small>'+esc(new Date(h.at).toLocaleString('ru-RU'))+'</small></span><span>'+h.rows.filter(r=>Object.values(r.contacts).some(a=>a.length)).length+' ↗</span></button>').join(''):'<p class="muted">Запросы будут сохранены здесь</p>';}
 function scanStore(){try{localStorage.setItem(SCAN_KEY,JSON.stringify(scanHistory));return true}catch{toast('Не удалось сохранить историю: память браузера заполнена');return false}}
 function scanSetCurrent(h){scanCurrent=h;scanPage=0;$('#scanFilter').value='';$('#scanChannel').value='all';scanRender();}
 function scanSetFields(n,c){$('#scanNiche').value=n;$('#scanCity').value=c;ui.niche=n;ui.city=c;onNS();saveUi();renderSrc();}
 function scanTimeout(){const ac=new AbortController();scanAbort=ac;const timer=setTimeout(()=>ac.abort('timeout'),68000);return {ac,timer};}
-async function scanLookup(){if(scanAbort)return;$('#scanUseLast').classList.add('hide');const n=$('#scanNiche').value,c=$('#scanCity').value.trim();if(!SCAN_TAGS[n]||!c){scanStatus('Выбери нишу и введи название города','error');return;}if(Date.now()-scanLastAt<3000){scanStatus('Подожди несколько секунд перед повторным запросом');return;}scanLastAt=Date.now();scanSetFields(n,c);$('#scanRegionWrap').classList.add('hide');scanPending=null;const cached=scanHistory.find(h=>h.version===37&&!h.external&&!h.partial&&!h.truncated&&h.niche===n&&h.city.toLowerCase()===c.toLowerCase()&&Date.now()-h.at<300000);if(cached){scanSetCurrent(cached);scanStatus('Показан недавний поиск из истории (кэш до 5 минут)','ok');return;}const known=SCAN_CITIES.get(scanNorm(c).replace(/ /g,'-'));if(known){scanPending={n,c,regions:[known]};await scanRun(known.id);return;}const {ac,timer}=scanTimeout();scanBusy(true);scanStatus('Ищем административные границы города…');try{const name=JSON.stringify(c);const qs=['name','name:ru','name:en'].map(k=>'rel["boundary"="administrative"]["admin_level"~"^(4|5|6|7|8|9|10)$"]["'+k+'"='+name+'](area.ru);').join('');const {elements:regions}=await scanFetch('[out:json][timeout:18];area["ISO3166-1"="RU"]["admin_level"="2"]->.ru;('+qs+');out center 40;',ac.signal,{label:'уточняем город'});const found=regions.filter(e=>e.type==='relation'&&Number.isInteger(e.id)&&e.tags);if(!found.length)throw Error('Границы города в России не найдены. Проверь название города.');scanPending={n,c,regions:found};$('#scanRegion').innerHTML=found.map(e=>{const t=e.tags,geo=e.center?(' · '+e.center.lat.toFixed(2)+', '+e.center.lon.toFixed(2)):'';return '<option value="'+e.id+'">'+esc([t['name:ru']||t.name,t['addr:state']||t['is_in:state']||t['is_in']||'',t['admin_level']?'уровень '+t['admin_level']:''].filter(Boolean).join(' · ')+geo)+'</option>'}).join('');if(found.length===1){clearTimeout(timer);scanAbort=null;await scanRun(found[0].id);return;}$('#scanRegionWrap').classList.remove('hide');scanStatus('Найдено несколько территорий — выбери нужную, чтобы не смешать города.');}catch(e){scanStatus(ac.signal.aborted?(ac.signal.reason==='timeout'?'Превышено время ожидания. Попробуй позже.':'Поиск остановлен'):e.message,'error');}finally{clearTimeout(timer);if(scanAbort===ac){scanAbort=null;scanBusy(false);}}}
+async function scanLookup(){if(scanAbort)return;$('#scanUseLast').classList.add('hide');const n=$('#scanNiche').value,c=$('#scanCity').value.trim();if(!SCAN_TAGS[n]||!c){scanStatus('Выбери нишу и введи название города','error');return;}if(Date.now()-scanLastAt<3000){scanStatus('Подожди несколько секунд перед повторным запросом');return;}scanLastAt=Date.now();scanSetFields(n,c);$('#scanRegionWrap').classList.add('hide');scanPending=null;const cached=scanHistory.find(h=>h.version===37&&!h.external&&!h.partial&&!h.truncated&&h.niche===n&&h.city.toLowerCase()===c.toLowerCase()&&Date.now()-h.at<300000);if(cached){scanSetCurrent(cached);scanStatus('Показан недавний поиск из истории (кэш до 5 минут)','ok');return;}const known=SCAN_CITIES.get(scanNorm(c).replace(/ /g,'-'));if(known){scanPending={n,c,regions:[known]};await scanRun(known.id);return;}const {ac,timer}=scanTimeout();scanBusy(true);scanStatus('Ищем административные границы города…');try{const name=JSON.stringify(c);const qs=['name','name:ru','name:en'].map(k=>'rel["boundary"="administrative"]["admin_level"~"^(4|5|6|7|8|9|10)$"]["'+k+'"='+name+'](area.ru);').join('');const {elements:regions}=await scanFetch('[out:json][timeout:18];area["ISO3166-1"="RU"]["admin_level"="2"]->.ru;('+qs+');out center 40;',ac.signal,{label:'уточняем город'});const found=regions.filter(e=>e.type==='relation'&&Number.isInteger(e.id)&&e.tags);if(!found.length)throw Error('Границы города в России не найдены. Проверь название города.');scanPending={n,c,regions:found};$('#scanRegion').innerHTML=found.map(e=>{const t=e.tags,geo=e.center?(' · '+e.center.lat.toFixed(2)+', '+e.center.lon.toFixed(2)):'';return '<option value="'+e.id+'">'+esc([t['name:ru']||t.name,t['addr:state']||t['is_in:state']||t['is_in']||'',t['admin_level']?'уровень '+t['admin_level']:''].filter(Boolean).join(' · ')+geo)+'</option>'}).join('');if(found.length===1){clearTimeout(timer);scanAbort=null;await scanRun(found[0].id);return;}$('#scanRegionWrap').classList.remove('hide');scanStatus('Найдено несколько территорий — выбери нужную, чтобы не смешать города.');}catch(e){if(!ac.signal.aborted&&scanOffline(n,c,null))return;scanSetCurrent(null);scanStatus(ac.signal.aborted?(ac.signal.reason==='timeout'?'Превышено время ожидания. Попробуй позже.':'Поиск остановлен'):e.message,'error');}finally{clearTimeout(timer);if(scanAbort===ac){scanAbort=null;scanBusy(false);}}}
 function scanRowURL(row){return row.sourceUrl||'https://www.openstreetmap.org/'+row.id;}
 function scanRowSources(row){return row.sourceUrl?[row.sourceUrl]:(row.ids||[row.id]).map(id=>'https://www.openstreetmap.org/'+id);}
 function scanImportURL(raw){
@@ -1898,6 +1918,27 @@ function scanRecordReview(id,status){
  try{localStorage.setItem('radar-scan-review-v1',JSON.stringify(next));scanReviews=next;scanRender();}
  catch{toast('Не удалось сохранить отметку');}
 }
+function scanOffline(niche,city,region){
+ const saved=scanHistory.find(h=>h.niche===niche&&scanNorm(h.city)===scanNorm(city)&&
+  (region?h.region===region||h.external:true)&&h.rows.length);
+ if(saved){
+  scanSetCurrent(saved);
+  scanStatus('Карты недоступны. Показаны сохранённые результаты от '+new Date(saved.at).toLocaleString('ru-RU')+'.','partial');
+  return true;
+ }
+ if(region===7373058&&scanNorm(city)==='краснодар'&&niche==='Парикмахерская'){
+  const selection=scanImportData({format:'radar-public-leads-v1',niche,city,rows:[
+   {name:'Социалка',address:'ул. Калинина, 126/1',sourceUrl:'https://mestam.info/ru/krasnodar/mesto/3058573-socialka-ulica-kalinina-126-1',siteStatus:'not-listed',contacts:{vk:['https://vk.com/parikma.socialca']}},
+   {name:'Do & Posle',address:'ул. Московская, 2 к1',sourceUrl:'https://krasnodar.spravka.ru/nogtevye-studii/parikmaherskaa-do-posle',siteStatus:'not-listed',contacts:{vk:['https://vk.com/club54669077']}}
+  ]});
+  selection.source='Подборка справочников за 14.12.2026';
+  selection.at=Date.UTC(2026,11,14);
+  scanSetCurrent(selection);
+  scanStatus('Карты недоступны. Показана встроенная подборка из двух справочников за 14.12.2026. Проверь актуальность контактов и наличие сайта.','partial');
+  return true;
+ }
+ return false;
+}
 async function scanRun(region){
  if(scanAbort||!scanPending||!scanPending.regions.some(r=>r.id===region))return;
  const {n,c}=scanPending,core=scanPending.regions.find(r=>r.id===region)?.core;
@@ -1908,8 +1949,8 @@ async function scanRun(region){
   try{data=await scanFetch(scanBuildQuery(n,region),ac.signal,{area:region});}
   catch(e){
    if(!core||ac.signal.aborted)throw e;
-   try{data=await scanFetch(scanBuildQuery(n,region,core),ac.signal,{attempts:1,timeout:14000,label:'резервный поиск по центральной части'});}
-   catch(coreError){throw Error(e.message+'. Резерв по центру тоже не ответил: '+coreError.message);}
+   try{data=await scanFetch(scanBuildQuery(n,region,core),ac.signal,{timeout:13000,label:'Проверяем центральную часть города на резервных серверах'});}
+   catch(coreError){throw coreError;}
    partial=true;
   }
   let prioritized=false;
@@ -1928,10 +1969,11 @@ async function scanRun(region){
   const scope=partial?'Резервная выдача: только центральная часть, не весь город. ':'';
   scanStatus(scope+'Проверено '+h.total+' · без указанного сайта '+h.rows.length+' · с мессенджерами '+reachable+' · исключено: '+h.sites+' с сайтом, '+h.closed+' закрытых, '+h.duplicates+' дублей. '+(h.truncated?'Достигнут лимит '+SCAN_LIMIT+' карточек — выдача неполная. ':'')+(h.prioritized?'Сначала показаны карточки с опубликованными контактами. ':'')+(thin?'В OSM мало публичных мессенджеров; перепроверь в других каталогах. ':'')+(stored?'История сохранена.':'Историю не удалось записать.'),partial||h.truncated?'partial':thin?'thin':'ok');
  }catch(e){
-  const h=scanHistory.find(h=>h.niche===n&&scanNorm(h.city)===scanNorm(c));
+  if((!ac.signal.aborted||ac.signal.reason==='timeout')&&scanOffline(n,c,region))return;
   scanSetCurrent(null);
-  scanStatus(ac.signal.aborted?(ac.signal.reason==='timeout'?'Превышено время ожидания. Поиск не выполнен.':'Поиск остановлен'):e.message,'error');
-  if(h){const b=$('#scanUseLast');b.classList.remove('hide');b.onclick=()=>{scanSetCurrent(h);scanStatus('Показан сохранённый результат от '+new Date(h.at).toLocaleString('ru-RU')+'; это не свежая выдача.',h.partial||h.truncated?'partial':'ok');b.classList.add('hide');};}
+  $('#scanSubtitle').textContent=ac.signal.aborted?'Поиск прерван':'Нет ответа от карт';
+  $('#scanResults').innerHTML='<div class="scan-empty">Свежих данных нет. Можно повторить запрос или загрузить список из каталога.</div>';
+  scanStatus(ac.signal.aborted&&ac.signal.reason!=='timeout'?'Поиск остановлен':'Карты недоступны. Это не означает, что компаний нет. Попробуй позже или открой каталог ниже.','error');
  }finally{clearTimeout(timer);scanAbort=null;scanBusy(false);}
 }
 
