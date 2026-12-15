@@ -41,7 +41,7 @@ assert.equal(f('scanContact','wa','https://wa.me/%2B79991112233'), 'https://wa.m
 assert.equal(f('scanExtract',{website:'https://testbarber.2gis.biz'}).website,false);
 vm.runInContext(range('const scanCheckKinds=','function scanSetReview('),c);
 const links=f('scanSearchLinks','A & B','Владивосток','ул. Тестовая, 12А');
-assert.equal(Object.keys(links).length,6);
+assert.equal(Object.keys(links).length,7);
 assert.match(new URL(links.tg).searchParams.get('text'),/A & B Владивосток ул\. Тестовая, 12А site:t\.me/);
 assert.match(new URL(links.site).searchParams.get('text'),/официальный сайт$/);
 assert.equal(f('scanManualMatch',{name:'A',source:'Ручная проверка · Владивосток',note:'Проверено 04.12.2026: свой сайт не найден. Владивосток, Тестовая улица, 4А. Источник контакта: https://example.com'},'A','Владивосток','Тестовая улица, 4'),false);
@@ -100,3 +100,7 @@ historyContext.renderHistory();
 assert.doesNotMatch(ui['#scanHistory'].innerHTML,/Краснодар/);
 assert.match(ui['#scanHistory'].innerHTML,/Повторить/);
 console.log('PASS: history, search by city, failed request filter');
+assert.deepEqual(f('scanExtract',{'contact:whatsapp':'+7 999 1234567'}).contacts.wa,['https://wa.me/79991234567']);
+assert.deepEqual(f('scanExtract',{'phone':'+7 999 1234567','contact:mobile':'+79991234567'}).contacts.wa,[]);
+assert.deepEqual(f('scanExtract',{'contact:tg':'@CafeTest','website':'https://t.me/s/cafetest/25'}).contacts.tg,['https://t.me/cafetest']);
+assert.equal(f('scanExtract',{'contact:telegram':'@CafeTest','website':'https://example.org'}).website,true);

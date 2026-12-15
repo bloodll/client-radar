@@ -7,6 +7,8 @@ on:
     paths:
       - '.github/workflows/contacts.yml'
       - 'tools/refresh.py'
+      - 'tools/discover.py'
+      - 'tools/expand.py'
       - 'tools/classify.cjs'
       - 'tools/osm-regions.txt'
       - 'tests/catalog.py'
@@ -27,7 +29,7 @@ jobs:
     if: github.event_name != 'push' && github.ref == 'refs/heads/main'
     needs: verify
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     permissions:
       contents: write
       pages: write

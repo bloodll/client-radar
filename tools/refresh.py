@@ -1,8 +1,10 @@
-"""Refresh published contacts for existing Radar OSM IDs. Run from repository root."""
+"""Refresh published contacts for known and newly discovered Radar OSM IDs. Run from repository root."""
 import argparse, base64, gzip, json, re, subprocess, tempfile
 from pathlib import Path
 from collections import Counter
 import osmium as osm
+from discover import discover
+from expand import add_region, classify, Geography
 
 ROOT = 'https://download.openstreetmap.fr/extracts/russia/'
 INDEX = Path('index.html')
@@ -54,36 +56,45 @@ def read_source(url, ids, filt, cache):
         if not re.fullmatch(r'20\d\d-\d\d-\d\d',date):
             raise ValueError('Missing source date: '+url)
         tags = json.loads(path.with_suffix('.json').read_text()) if cache else extract(path,ids,filt)
-        return date,tags
+        raw = json.loads((Path(cache).parent/'more'/path.with_suffix('.json').name).read_text()) if cache else discover(path)
+        return date,tags,raw
 
 
 def refresh(cache,check):
     html = INDEX.read_text()
     match = re.search('id="radarData">([^<]+)</script>',html)
     db = json.loads(gzip.decompress(base64.b64decode(match[1])))
-    groups = json.loads(re.search('const focus=(.*);',html)[1])['groups']
+    focus = json.loads(re.search('const focus=(.*);',html)[1])
+    groups = focus['groups']
+    db.setdefault('added',{})
+    anchors=Geography()
     rows = list(records(db,set(sum(groups.values(),[]))))
     ids = {row[0] for _,row in rows}
+    initial=set(ids)
+    for city,row in rows:
+        if row[0] not in db['added']:anchors.put(row[3],row[4],city,1000)
     filt = None if cache else osm.filter.IdFilter(sorted(int(k.split('/')[1]) for k in ids))
     sources = {}
     dates = {}
     for url in (URLS[2:3] if check else URLS):
-        date,tags = read_source(url,ids,filt,cache)
+        date,tags,raw = read_source(url,ids,filt,cache)
         dates[url] = date
+        if cache:
+            tags.update({k:t for k,_,_,t in raw if k in initial and k not in tags})
+        new=add_region(db,raw,focus,sources,ids,date,extra,anchors)
         for key,t in tags.items():
             if key in ids and (key not in sources or date>sources[key][0]):
                 sources[key] = (date,t)
-        print(url.split('/')[-1],len(tags),flush=True)
+        print(url.split('/')[-1],len(tags),new,flush=True)
     if check:
         assert sources and any(extra(t) for _,t in sources.values())
         print('OSM smoke test passed')
         return
-    if len(sources)<.98*len(ids) or min(dates.values()) < db['stats'].get('refreshStart',''):
+    rows = list(records(db,set(sum(groups.values(),[]))))
+    if len(initial.intersection(sources))<.98*len(initial) or min(dates.values()) < db['stats'].get('refreshStart',''):
         raise ValueError('Incomplete or older snapshot')
     # Reuse the browser rules for sites, closed places and social links.
-    checks = subprocess.run(['node','tools/classify.cjs'],input=json.dumps({k:t for k,(_,t) in sources.items()}),
-                            text=True,capture_output=True,check=True)
-    social = json.loads(checks.stdout)
+    social = classify({k:t for k,(_,t) in sources.items()})
     hidden = set()
     by_id = {}
     covered = set()
@@ -107,7 +118,10 @@ def refresh(cache,check):
     for links in by_id.values():
         channels.update({s.split(':')[0] if not s.startswith('https:') else s.split('/')[2] for s in links})
     db['hidden'] = sorted(hidden)
-    stats.update(places=len(ids-hidden),covered=len(covered),contacts=len(by_id),channels=dict(sorted(channels.items())),
+    prefixes={'tg':'https://t.me/','wa':'https://wa.me/','vk':'https://vk.com/','phone':'tel:','email':'mailto:'}
+    stats['uniqueChannels']={k:len({url for links in by_id.values() for url in links if url.startswith(prefix)})
+                             for k,prefix in prefixes.items()}
+    stats.update(cities=len(db['cities']),places=len(ids-hidden),covered=len(covered),contacts=len(by_id),channels=dict(sorted(channels.items())),
                  regions=len(dates),refreshStart=min(dates.values()),refreshEnd=max(dates.values()),
                  uniqueLinks=len({s for links in by_id.values() for s in links}))
     print(stats,'hidden',len(hidden))

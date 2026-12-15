@@ -8,6 +8,7 @@ with sync_playwright() as pw:
     for width in (390,1440):
         page = browser.new_page(viewport={'width':width,'height':860})
         errors = []
+        page.route('https://tile.openstreetmap.org/**',lambda route:route.fulfill(status=200,content_type='image/png',body=b''))
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.goto(url,wait_until='domcontentloaded')
         page.evaluate('catalogReady')
@@ -43,8 +44,29 @@ with sync_playwright() as pw:
         assert page.evaluate("city=>leads.some(l=>l.source.includes(city)&&l.contact.includes('tel:+7'))&&scanCurrent.national",city)
         if width==1440:
             counts=page.evaluate('directions.map(n=>nationalResult(n).total)')
-            assert len(counts)==10 and min(counts)>0
+            assert len(counts)==26 and min(counts)>0
             print('National results by niche',counts)
+        page.evaluate("document.querySelector('[data-t=s]').click()")
+        page.locator('[data-all-channel=tg]').click()
+        page.wait_for_function("scanCurrent.channel==='tg'")
+        assert page.evaluate("scanVisible().length>0 && scanVisible().every(r=>r.contacts.tg.length&&r.city&&r.niche)")
+        page.check('#scanRecent')
+        assert page.evaluate('scanVisible().length && scanVisible().every(addedRecently)')
+        page.locator('#mapToggle').click()
+        assert page.evaluate('scanLayer.getLayers().length===scanVisible().length')
+        page.evaluate('void scanLayer.getLayers()[0].openPopup()')
+        page.locator('.leaflet-popup-content button').click()
+        page.locator('#mapToggle').click()
+        page.locator('[data-scanverify]').first.click()
+        page.locator('#scanReviewDialog [value=no-site]').click()
+        page.select_option('#siteState','verified')
+        assert page.evaluate("scanVisible().length===1 && scanReview(scanVisible()[0])==='no-site'")
+        page.uncheck('#scanRecent')
+        page.select_option('#siteState','any')
+        for channel in ['wa','vk']:
+            page.locator('[data-all-channel='+channel+']').click()
+            page.wait_for_function("scanCurrent.channel==='"+channel+"'")
+            assert page.evaluate('scanVisible().length>0&&scanVisible().every(r=>r.contacts[scanCurrent.channel].length)')
         assert not errors,errors
         print('Passed',width)
         page.close()
