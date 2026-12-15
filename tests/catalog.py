@@ -23,6 +23,17 @@ with sync_playwright() as pw:
         page.locator('#allRussia').click(timeout=5000)
         page.wait_for_function('scanCurrent?.national')
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        before=page.evaluate('scanVisible().map(r=>r.id).sort()')
+        for priority in ['tg','wa','vk','none','social']:
+            page.select_option('#scanPriority',priority)
+            assert page.evaluate('scanVisible().map(r=>r.id).sort()')==before
+            if priority in ['tg','wa','vk']:
+                assert page.evaluate('k=>!!scanVisible()[0].contacts[k]?.length',priority)
+                assert page.locator('.scan-row .scan-social').first.evaluate('(a,k)=>a.classList.contains(k)',priority)
+        page.select_option('#scanChannel','online')
+        assert page.evaluate("scanVisible().every(r=>Object.values(r.contacts).flat().some(u=>!u.startsWith('tel:')))")
+        assert not page.locator('#scanResults a[href^="tel:"]').count()
+        page.select_option('#scanPriority','vk')
         for channel in ['social','email','phone']:
             page.select_option('#scanChannel',channel)
             assert page.evaluate("""channel=>{
@@ -41,6 +52,7 @@ with sync_playwright() as pw:
         page.evaluate("document.querySelector('[data-scanadd]').click()")
         page.reload(wait_until='domcontentloaded')
         page.evaluate('catalogReady')
+        assert page.input_value("#scanPriority")=="vk"
         assert page.evaluate("city=>leads.some(l=>l.source.includes(city)&&l.contact.includes('tel:+7'))&&scanCurrent.national",city)
         if width==1440:
             counts=page.evaluate('directions.map(n=>nationalResult(n).total)')
