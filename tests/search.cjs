@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const range=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)+1));
 const c=vm.createContext({URL,URLSearchParams,AbortController,setTimeout,clearTimeout,console,scanStatus:()=>{}});
-vm.runInContext(range('const SCAN_TAGS=','let scanHistory=')+range('const SCAN_BAD=','function scanStatus('),c);
+vm.runInContext(range('const focus=', 'function focusRows(')+range('const SCAN_TAGS=','let scanHistory=')+range('const SCAN_BAD=','function scanStatus('),c);
 const t=x=>JSON.parse(JSON.stringify(x));
 const f=(name,...args)=>t(c[name](...args));
 const e=(id,tags,lat=55.75,lon=37.6)=>({type:'node',id,lat,lon,tags});
@@ -41,7 +41,7 @@ assert.equal(f('scanContact','wa','https://wa.me/%2B79991112233'), 'https://wa.m
 assert.equal(f('scanExtract',{website:'https://testbarber.2gis.biz'}).website,false);
 vm.runInContext(range('const scanCheckKinds=','function scanSetReview('),c);
 const links=f('scanSearchLinks','A & B','Владивосток','ул. Тестовая, 12А');
-assert.equal(Object.keys(links).length,5);
+assert.equal(Object.keys(links).length,6);
 assert.match(new URL(links.tg).searchParams.get('text'),/A & B Владивосток ул\. Тестовая, 12А site:t\.me/);
 assert.match(new URL(links.site).searchParams.get('text'),/официальный сайт$/);
 assert.equal(f('scanManualMatch',{name:'A',source:'Ручная проверка · Владивосток',note:'Проверено 04.12.2026: свой сайт не найден. Владивосток, Тестовая улица, 4А. Источник контакта: https://example.com'},'A','Владивосток','Тестовая улица, 4'),false);
@@ -51,9 +51,10 @@ if(process.argv[2]){
 }
 console.log('PASS: contact parsing, false positives, branch deduplication, closures, geography');
 
-vm.runInContext(range('function scanImportURL(', 'async function scanLoadImport(')+
+vm.runInContext(range('function scanImportURL(', "$('#csvTemplate').onclick")+
  range('function scanOffline(', 'async function scanRun('),c);
 c.scanHistory=[];
+c.bundledResult=(niche,city)=>city==='Краснодар'?{rows:[{},{}]}:null;
 c.scanSetCurrent=h=>{c.selection=h};
 assert.equal(c.scanOffline('Парикмахерская','Краснодар',7373058),true);
 assert.equal(c.selection.rows.length,2);
@@ -62,15 +63,15 @@ c.setTimeout=(fn,ms)=>setTimeout(fn,ms/100);
 async function testNetwork(){
  const controller=new AbortController();
  const query=c.scanBuildQuery('Парикмахерская',7373058);
- let aborted=0;
+ let aborted=0, calls=0;
  c.fetch=async(url,{signal})=>{
-  if(url.includes('maps.mail'))return new Promise((resolve,reject)=>{
+  if(++calls===1)return new Promise((resolve,reject)=>{
    signal.addEventListener('abort',()=>{aborted++;reject(Error('timeout'))});
   });
-  if(url.includes('overpass-api'))return {ok:true,json:async()=>({elements:[]})};
+  if(calls===2)return {ok:true,json:async()=>({elements:[]})};
   return {ok:true,json:async()=>({elements:[{type:'area',id:3607373058},e(123,named)]})};
  };
- const data=await c.scanFetch(query,controller.signal,{area:7373058});
+ const data=await c.scanFetch(query,controller.signal,{area:7373058,attempts:3});
  assert.equal(data.elements[0].id,123);
  assert.equal(aborted,1);
  c.fetch=async()=>({ok:true,json:async()=>JSON.parse('<html>')});
