@@ -1,0 +1,45 @@
+name: Refresh OSM contacts
+on:
+  schedule:
+    - cron: '23 2 * * 1'
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/contacts.yml'
+      - 'tools/refresh.py'
+permissions:
+  contents: read
+concurrency: osm-refresh
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install osmium==4.4.0
+      - run: node tests/search.cjs && python tests/provider_test.py
+      - run: python tools/refresh.py --check
+  refresh:
+    if: github.event_name != 'push' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install osmium==4.4.0
+      - run: python tools/refresh.py
+      - run: node tests/search.cjs && python tests/provider_test.py
+      - name: Publish only validated updates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git diff --quiet -- index.html; then
+            git add index.html
+            git commit -m 'Обновление контактов OSM'
+            git push origin HEAD:main
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
