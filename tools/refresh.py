@@ -1,5 +1,5 @@
 """Refresh published contacts for existing Radar OSM IDs. Run from repository root."""
-import argparse, base64, gzip, json, os, re, subprocess, tempfile
+import argparse, base64, gzip, json, re, subprocess, tempfile
 from pathlib import Path
 from collections import Counter
 import osmium as osm
@@ -49,7 +49,7 @@ def read_source(url, ids, filt, cache):
         path = Path(cache or tmp)/url.split('/')[-1]
         if not cache:
             subprocess.run(['curl','-fsSL','--retry','3','--max-time','420','-o',str(path),url],check=True)
-        with osm.io.Reader(str(path)) as reader:
+        with osm.io.Reader(str(path),osm.osm.NOTHING) as reader:
             date = reader.header().get('osmosis_replication_timestamp')[:10]
         if not re.fullmatch(r'20\d\d-\d\d-\d\d',date):
             raise ValueError('Missing source date: '+url)
@@ -64,7 +64,7 @@ def refresh(cache,check):
     groups = json.loads(re.search('const focus=(.*);',html)[1])['groups']
     rows = list(records(db,set(sum(groups.values(),[]))))
     ids = {row[0] for _,row in rows}
-    filt = osm.filter.IdFilter([int(k.split('/')[1]) for k in ids])
+    filt = None if cache else osm.filter.IdFilter(sorted(int(k.split('/')[1]) for k in ids))
     sources = {}
     dates = {}
     for url in (URLS[2:3] if check else URLS):

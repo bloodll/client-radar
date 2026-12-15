@@ -7,6 +7,10 @@ on:
     paths:
       - '.github/workflows/contacts.yml'
       - 'tools/refresh.py'
+      - 'tools/classify.cjs'
+      - 'tools/osm-regions.txt'
+      - 'tests/catalog.py'
+      - 'tests/contacts.py'
 permissions:
   contents: read
 concurrency: osm-refresh
@@ -17,6 +21,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: pip install osmium==4.4.0
       - run: node tests/search.cjs && python tests/provider_test.py
+      - run: PYTHONPATH=tools python tests/contacts.py
       - run: python tools/refresh.py --check
   refresh:
     if: github.event_name != 'push' && github.ref == 'refs/heads/main'
@@ -31,6 +36,13 @@ jobs:
       - run: pip install osmium==4.4.0
       - run: python tools/refresh.py
       - run: node tests/search.cjs && python tests/provider_test.py
+      - name: Check search, CSV and CRM on two screen sizes
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+          python -m http.server 8021 --bind 127.0.0.1 &
+          trap 'kill $!' EXIT
+          python tests/catalog.py
       - name: Publish only validated updates
         env:
           GH_TOKEN: ${{ github.token }}
