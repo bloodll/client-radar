@@ -4,6 +4,7 @@ from pathlib import Path
 from collections import Counter
 import osmium as osm
 from discover import discover
+from changes import track, validate
 from expand import add_region, classify, Geography
 
 ROOT = 'https://download.openstreetmap.fr/extracts/russia/'
@@ -71,6 +72,7 @@ def refresh(cache,check):
     rows = list(records(db,set(sum(groups.values(),[]))))
     ids = {row[0] for _,row in rows}
     initial=set(ids)
+    previous={row[0]:row[6:] for _,row in rows if row[6:]}
     for city,row in rows:
         if row[0] not in db['added']:anchors.put(row[3],row[4],city,1000)
     filt = None if cache else osm.filter.IdFilter(sorted(int(k.split('/')[1]) for k in ids))
@@ -124,9 +126,17 @@ def refresh(cache,check):
     stats.update(cities=len(db['cities']),places=len(ids-hidden),covered=len(covered),contacts=len(by_id),channels=dict(sorted(channels.items())),
                  regions=len(dates),refreshStart=min(dates.values()),refreshEnd=max(dates.values()),
                  uniqueLinks=len({s for links in by_id.values() for s in links}))
+    track(db, previous, by_id, initial)
+    validate(db, previous, by_id)
     print(stats,'hidden',len(hidden))
     packed = base64.b64encode(gzip.compress(json.dumps(db,ensure_ascii=False,separators=(',',':')).encode(),mtime=0)).decode()
-    INDEX.write_text(html[:match.start(1)]+packed+html[match.end(1):])
+    # Commit only a fully written, round-tripped snapshot. Earlier builds remain in Git.
+    scratch = INDEX.with_suffix('.next')
+    scratch.write_text(html[:match.start(1)]+packed+html[match.end(1):])
+    check_data = re.search('id="radarData">([^<]+)</script>',scratch.read_text())[1]
+    if gzip.decompress(base64.b64decode(check_data)) != gzip.decompress(base64.b64decode(packed)):
+        raise ValueError('Corrupt catalog')
+    scratch.replace(INDEX)
 
 
 if __name__=='__main__':

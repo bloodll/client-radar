@@ -11,7 +11,7 @@ with sync_playwright() as pw:
         page.route('https://tile.openstreetmap.org/**',lambda route:route.fulfill(status=200,content_type='image/png',body=b''))
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.goto(url,wait_until='domcontentloaded')
-        page.evaluate('catalogReady')
+        page.evaluate('startupReady')
         assert page.evaluate('directory.stats.contacts>4025')
         page.evaluate("""() => {
             document.querySelector('[data-t=s]').click();
@@ -51,12 +51,12 @@ with sync_playwright() as pw:
         assert 'Телефон' in csv and 'tel:+7' in csv and city in csv
         page.evaluate("document.querySelector('[data-scanadd]').click()")
         page.reload(wait_until='domcontentloaded')
-        page.evaluate('catalogReady')
+        page.evaluate('startupReady')
         assert page.input_value("#scanPriority")=="vk"
         assert page.evaluate("city=>leads.some(l=>l.source.includes(city)&&l.contact.includes('tel:+7'))&&scanCurrent.national",city)
         if width==1440:
             counts=page.evaluate('directions.map(n=>nationalResult(n).total)')
-            assert len(counts)==26 and min(counts)>0
+            assert len(counts)==30 and min(counts)>0
             print('National results by niche',counts)
         page.evaluate("document.querySelector('[data-t=s]').click()")
         page.locator('[data-all-channel=tg]').click()
