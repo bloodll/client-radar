@@ -293,3 +293,17 @@ body .r-menuitem{justify-content:flex-start;display:flex;align-items:center;text
  #a .r-actions button{flex:auto}
  #d .focus-card b{white-space:normal}
 }
+
+/* Workspace switcher and sharing */
+#teamBar[hidden],[data-readonly]{display:none!important}
+#teamBar .r-linkbtn,#w .r-head,#w .r-head>b,#w .r-head>div{overflow-wrap:anywhere;min-width:0}
+#teamBar .r-linkbtn{display:flex;align-items:center;gap:8px;font-size:15px;text-align:left}
+#teamBar.r-delayed{border-color:var(--hot)}
+#w .r-roster>.r-head{padding:12px 0;border-bottom:1px solid var(--bd)}
+#w .r-roster .r-head:last-child{border-bottom:0}
+#w p:not(.r-help,.r-quiet){font-size:16px;line-height:1.55;margin:.6em 0;overflow-wrap:anywhere}
+#w .r-activity{max-height:430px;overflow:auto}
+#w .r-section>.r-line{margin-top:12px}
+.r-pick-list{display:grid;gap:7px;max-height:32dvh;overflow:auto}
+.r-pick-list label{overflow-wrap:anywhere;min-width:0}
+@media(max-width:620px){#teamBar .r-line{gap:5px}#teamBar .g{font-size:13px}}

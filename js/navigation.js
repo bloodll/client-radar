@@ -26,7 +26,7 @@ Radar.nav=(()=>{
        <button class="g r-menuitem" data-choice="tour">${icon('Route')} Как начать</button>
        <button class="g r-menuitem" data-choice="keys">${icon('Keyboard')} Горячие клавиши</button>
        <button class="g r-menuitem" data-choice="storage">${icon('HardDrive')} Хранилище и перенос данных</button>
-       <div class="r-quiet">Клиент-радар · ${esc(document.querySelector('meta[name=app-version]').content.split('-')[0])}<br>${Radar.store.inTeam()?'Сейчас открыта общая база.':'Сейчас открыта личная CRM в этом браузере.'}</div>
+       <div class="r-quiet">Клиент-радар · ${esc(document.querySelector('meta[name=app-version]').content.split('-')[0])}<br>${Radar.store.inTeam()?'Сейчас открыта общая база.':'Сейчас открыта личная CRM в этом браузере.'}<br>${esc(radarCacheStatus)}</div>
       </div>`);
     dlg.addEventListener('click',e=>{
       const b=e.target.closest('button');
@@ -118,6 +118,9 @@ Radar.nav=(()=>{
     $('#quickHelp').innerHTML=icon('CircleHelp',20);$('#quickHelp').onclick=guide;
     document.addEventListener('keydown',keydown);
     function url(){
+      if(location.hash==='#owners'){
+        goTab('s');Radar.people.openOwners();return;
+      }
       const k=routes.get(location.hash.slice(1));
       if(k&&document.querySelector('.tabs [data-t="'+k+'"]:not([hidden])'))goTab(k);
     }

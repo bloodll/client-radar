@@ -72,6 +72,7 @@ with sync_playwright() as pw:
         page.locator('#mapToggle').click()
         page.locator('[data-scanverify]').first.click()
         page.locator('#scanReviewDialog [value=no-site]').click()
+        page.wait_for_function("scanReviews[document.getElementById('scanReviewDialog').dataset.id]==='no-site'")
         page.select_option('#siteState','verified')
         assert page.evaluate("scanVisible().length===1 && scanReview(scanVisible()[0])==='no-site'")
         page.uncheck('#scanRecent')

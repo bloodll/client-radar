@@ -135,6 +135,7 @@ Radar.people=(()=>{
       Radar.search.clearFilters();
       scanSetFields('','Вся Россия');
     }
+    if(location.protocol.startsWith('http')&&Radar.nav?.current==='s')history.replaceState(null,'','#owners');
     $('#ownersOnly').checked=true;
     const h={niche:'Владельцы',city:'Вся Россия',ownerView:true,packed:true,total:rows.length,source:'Только прямые ссылки с источником роли',rows,at:Date.now()};
     scanSetCurrent(h);

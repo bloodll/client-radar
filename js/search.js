@@ -229,6 +229,13 @@ Radar.search=(()=>{
       [scanCurrent.niche,scanCurrent.city,scanCurrent.source,scanCurrent.partial?'только центр':'',scanCurrent.truncated?'есть лимит':'',fmtN(visible.length)+' из '+fmtN(total)].filter(Boolean).join(' · '):'Ожидаем первый запрос';
     $('#scanExport').disabled=!visible.length;
     $('#ownerWarning').hidden=!f.ownersOnly;
+    const counter=$('#ownerChannelCounts');
+    if(counter&&f.ownersOnly){
+      const verified=visible.flatMap(r=>Radar.people.proofs(r)),all=new Set(verified.map(p=>p.url));
+      const declared=new Set(verified.filter(p=>p.public).map(p=>p.url));
+      counter.innerHTML='<div class="r-line">'+['tg','vk','wa'].map(k=>'<span class="r-badge">'+scanNames[k]+' · '+fmtN(new Set(verified.filter(p=>p.kind===k).map(p=>p.url)).size)+'</span>').join('')+
+        '</div><div class="r-help">В этой выдаче по описанию профиля · '+fmtN(declared.size)+'　По личной проверке · '+fmtN(all.size-declared.size)+'</div>';
+    }
     const pages=Math.max(1,Math.ceil(visible.length/SCAN_PAGE));
     scanPage=Math.max(0,Math.min(scanPage,pages-1));
     currentPage=visible.slice(scanPage*SCAN_PAGE,(scanPage+1)*SCAN_PAGE);
@@ -268,6 +275,8 @@ Radar.search=(()=>{
       st:'new',created:Date.now()});
   }
   async function addRows(rows,batch=false){
+    if(Radar.team&&!Radar.team.canAdd())return toast('Эта CRM доступна только для чтения');
+    if(Radar.store.inTeam()&&rows.length>250)return toast('Выбери до 250 компаний для одной операции в общей базе');
     if(!rows.length)return;
     const additions=[],accepted=[],known=new Set(),sourceIds=new Set(),entities=new Set();
     prepare();

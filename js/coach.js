@@ -329,7 +329,7 @@ Radar.coach=(()=>{
     Radar.on('tab',k=>{if(k==='a')onOpen();});
     Radar.on('saved',()=>{if(Radar.nav.current==='a')onOpen();});
     Radar.on('workspace',()=>{
-      id='';clearDraft();$('#coachQuery').value='';$('#pricingBack').hidden=true;
+      record++;id='';clearDraft();$('#coachQuery').value='';$('#pricingBack').hidden=true;
       templates=[];formatSelector(templates);loadTemplates();
       if(Radar.nav.current==='a')onOpen();
     });
