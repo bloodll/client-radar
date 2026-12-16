@@ -37,19 +37,23 @@ test('Invitations bind to an address, expire, can be revoked and are single-use'
   assert.ok(!JSON.stringify(db.raw.prepare('SELECT * FROM invitations').all()).includes(token));
   assert.equal(ok(await req('manager','join',{token})).team,team);
   assert.equal((await req('manager','join',{token})).code,'invite');
-  const second=await invite('reader','viewer'),state=await read();
+  assert.equal((await req('owner','invite',{email:'reader@example.org',role:'manager'})).status,400);
+});
+test('Invitation revocation and expiry',async()=>{
+  const {db,req,read,invite}=await example();
+  const second=await invite('reader','manager'),state=await read();
   ok(await req('owner','revoke',{invite:state.invites[0].id,version:state.version}));
   assert.equal((await req('reader','join',{token:second})).code,'invite');
-  const expired=await invite('reader','viewer');
+  const expired=await invite('reader','manager');
   db.raw.exec('UPDATE invitations SET expires=0');
   assert.equal((await req('reader','join',{token:expired})).code,'invite');
 });
 test('Owners, managers and readers have distinct permissions, including comments and assignment',async()=>{
   const {req,manager,owner,accept,read,save}=await example();
-  await accept('manager','manager');await accept('reader','viewer');
+  await accept('manager','manager');
   const a=card('a'),b={...card('b'),assignee:manager.id};
   ok(await save('owner',a,b));
-  const m=await read('manager'),r=await read('reader');
+  const m=await read('manager'),r=await read();
   assert.deepEqual(m.rows.map(x=>x.id),['b']);assert.equal(m.activity,undefined);
   assert.equal(r.rows.length,2);
   assert.equal((await save('reader',r.rows[0])).status,403);
@@ -65,11 +69,15 @@ test('Owners, managers and readers have distinct permissions, including comments
   assert.equal((await save('manager',change)).code,'conflict');
   assert.equal(ok(await save('manager',card('c'))).rows[0].assignee,manager.id);
   const before=await read();
-  ok(await req('owner','role',{version:before.version,person:manager.id,role:'viewer'}));
+  ok(await req('owner','chat',{peer:manager.id,body:'Обсудим лид'}));
+  assert.equal(ok(await req('manager','chat',{peer:owner.id})).rows[0].body,'Обсудим лид');
+  assert.equal((await req('reader','chat',{peer:owner.id})).status,403);
+  ok(await req('owner','remove',{version:before.version,person:manager.id}));
   const after=await read();
   assert.ok(after.rows.every(c=>!c.assignee));
   assert.equal((await save('manager',card('d'))).status,403);
-  ok(await req('owner','remove',{version:after.version,person:manager.id}));
+  await accept('reader','manager');
+  assert.deepEqual(ok(await req('reader','chat',{peer:owner.id})).rows,[]);
   assert.equal((await req('manager','sync')).code,'membership');
 });
 test('Duplicate contacts and stale data cannot replace other work, batches are atomic',async()=>{

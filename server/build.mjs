@@ -15,7 +15,7 @@ function add(prefix){
     let data=fs.readFileSync(file);
     if(file==='frontend/index.html'){
       let doc=data.toString('utf8').replace('<head>','<head>\n<meta name="radar-private" content="yes">\n<meta name="robots" content="noindex,nofollow">')
-        .replace('Клиент-радар — Violet Workspace','Клиент-радар · Команда').replace('Клиент-радар · личная CRM для веб-разработчика','Клиент-радар · Закрытая версия')
+        .replaceAll('?v=660','?v=pair1').replace('Клиент-радар — Violet Workspace','Клиент-радар · Команда').replace('Клиент-радар · личная CRM для веб-разработчика','Клиент-радар · Закрытая версия')
         .replace(/Лиды хранятся только в этом браузере\.[^<]+/,'В общей CRM карточки и комментарии хранятся на сервере.');
       if(!doc.includes('./js/team.js'))throw Error('Missing private client');
       data=Buffer.from(doc);

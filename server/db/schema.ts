@@ -31,3 +31,7 @@ export const activity = sqliteTable('activity',{
   actor:text('actor').notNull(),author:text('author').notNull(),
   at:integer('at').notNull(),kind:text('kind').notNull(),summary:text('summary').notNull(),version:integer('version').notNull()
 },t=>[uniqueIndex('version_log').on(t.team,t.version)]);
+export const chat=sqliteTable('chat',{
+  n:integer('n').primaryKey({autoIncrement:true}),team:text('team').notNull().references(()=>teams.id),
+  sender:text('sender').notNull(),peer:text('peer').notNull(),body:text('body').notNull(),at:integer('at').notNull()
+},t=>[index('chat_recent').on(t.team,t.n)]);

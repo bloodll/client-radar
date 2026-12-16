@@ -47,7 +47,7 @@ Radar.team=(()=>{
     if(active)el.innerHTML=`<button class="r-linkbtn" data-workspace>${icon('UsersRound')} ${esc(active.name)} · ${roles[active.role]}</button>
       <span class="r-quiet" role="status">${esc(pending||('Синхронизация · '+stamp(last)))}</span>
       <div class="r-line">${rejected?'<button class="g" data-draft>Несохранённый текст</button>':''}
-      <button class="g" data-refresh>${icon('RefreshCw',15)} Обновить</button><button class="g" data-local>Личная CRM</button></div>`;
+      ${active.members.length===2?'<button class="b" data-chat>Чат</button>':''}<button class="g" data-refresh>${icon('RefreshCw',15)} Обновить</button><button class="g" data-local>Личная CRM</button></div>`;
     el.classList.toggle('r-delayed',!!pending);
     for(const s of ['#quickAdd','#leadAddPanel','#add','#q-save','#scanConfirm','#searchBulk [data-add]']){
       const node=$(s);if(node)node.toggleAttribute('data-readonly',!canAdd());
@@ -85,10 +85,10 @@ Radar.team=(()=>{
   }
   function roster(){
     if(!canAssign())return '';
-    return `<div class="r-grid"><article class="r-section"><div class="r-head"><h3>Сотрудники · ${active.members.length}</h3>
-      <button class="g" data-invite>${icon('UserRoundPlus')} Пригласить</button></div>
+    return `<div class="r-grid"><article class="r-section"><div class="r-head"><h3>Команда · ${active.members.length}</h3>
+      ${active.members.length<2?'<button class="b" data-invite>Пригласить менеджера</button>':'<span class="r-badge">2 из 2</span>'}</div>
       <div class="r-roster">${active.members.map(p=>`<div class="r-head"><div><b>${esc(display(p.id))}</b><p class="r-quiet">${roles[p.role]} · с ${Radar.date(p.joined)}</p></div>
-       ${p.role!=='owner'?`<button class="g" data-member="${esc(p.id)}">Права</button>`:''}</div>`).join('')}</div>
+       ${p.role!=='owner'?`<button class="g" data-member="${esc(p.id)}">Убрать из команды</button>`:''}</div>`).join('')}</div>
        ${active.invites?.length?'<h3>Открытые приглашения</h3>':''}
        ${(active.invites||[]).map(i=>`<div class="r-head r-hint"><div>${roles[i.role]} · ${esc(i.id.slice(0,6))}<p class="r-quiet">До ${stamp(i.expires)}</p></div><button class="g" data-revoke="${esc(i.id)}">Отозвать</button></div>`).join('')}</article>
        <article class="r-section"><h3>Журнал команды</h3>
@@ -245,7 +245,6 @@ Radar.team=(()=>{
     };
     return d;
   }
-  const roleOptions=r=>`<label class="r-field">Уровень доступа<select name="role"><option value="manager" ${r==='manager'?'selected':''}>Менеджер · свои клиенты</option><option value="viewer" ${r==='viewer'?'selected':''}>Наблюдатель · чтение всех карточек</option></select></label>`;
   async function join(input,d){
     const token=input.token.trim().split('#join=').at(-1);
     const data=await api('join',{token});d?.close();
@@ -253,8 +252,8 @@ Radar.team=(()=>{
   }
   function invitation(){
     form('Пригласить сотрудника',`<p>Сначала предоставь коллеге доступ к закрытому сайту в настройках Sites. Для команды нужна отдельная ссылка на 48 часов, привязанная к почте аккаунта ChatGPT.</p>
-      <label class="r-field">Почта аккаунта<input name="email" type="email" required maxlength="320" autocomplete="off"></label>${roleOptions('manager')}
-      <p class="r-quiet">Новая ссылка отменяет прежнее приглашение на этот адрес. Радар не отправляет письма.</p>`,'Создать ссылку',async(input,d)=>{
+      <label class="r-field">Почта аккаунта<input name="email" type="email" required maxlength="320" autocomplete="off"></label><input name="role" type="hidden" value="manager">
+      <p class="r-quiet">Новая ссылка отменяет прежнее приглашение. Радар не отправляет письма.</p>`,'Создать ссылку',async(input,d)=>{
         const result=await api('invite',{team:active.team,...input});
         d.close();
         const link=location.origin+location.pathname+'#join='+result.token;
@@ -265,16 +264,40 @@ Radar.team=(()=>{
         show.addEventListener('close',()=>job(()=>enter(active.team,true)),{once:true});
       });
   }
-  function manage(id){
-    const person=active.members.find(m=>m.id===id);
-    const dlg=form('Доступ · '+display(id),`${roleOptions(person.role)}<p class="r-help">При переводе в наблюдатели или удалении из команды клиенты остаются в базе без назначения.</p><div><button type="button" class="g r-danger" data-kick>Отозвать доступ</button></div>`,'Сохранить',async(input,d)=>{
-      await api('role',{team:active.team,version:active.version,person:id,...input});
-      d.close();await enter(active.team,true);
+  function manage(person){
+    if(confirm('Закрыть доступ для '+display(person)+'? Клиенты останутся у тебя.'))job(async()=>{
+      await api('remove',{team:active.team,version:active.version,person});await enter(active.team,true);
     });
-    dlg.querySelector('[data-kick]').onclick=()=>job(async()=>{
-      if(!confirm('Закрыть доступ к команде для '+display(id)+'?'))return;
-      await api('remove',{team:active.team,version:active.version,person:id});dlg.close();await enter(active.team,true);
-    });
+  }
+  function chat(){
+    const team=active.team,peer=active.members.find(p=>p.id!==account.user.id)?.id;
+    if(!peer)return;
+    const d=modal('Чат · '+display(peer),`<form class="r-stack">
+      <button type="button" class="g" data-earlier hidden>Ранее</button>
+      <div role="log" style="overflow:auto;height:40dvh;overflow-wrap:anywhere"></div>
+      <textarea class="r-input" maxlength="2000" rows="3" placeholder="Сообщение" aria-label="Сообщение" required></textarea>
+      <div class="r-notice"></div><button class="b">Отправить</button></form>`);
+    const box=d.querySelector('[role=log]'),input=d.querySelector('textarea'),older=d.querySelector('[data-earlier]');
+    let pending=false,items=new Map();
+    async function update(body,before){
+      if(pending||active?.team!==team)return;
+      pending=true;
+      try{
+        const {rows}=await api('chat',{team,peer,body,before});
+        const bottom=box.scrollHeight-box.scrollTop-box.clientHeight<50,old=box.scrollHeight;
+        for(const row of rows)items.set(row.n,row);
+        if(before||!items.size||items.size===rows.length)older.hidden=rows.length<100;
+        box.innerHTML=[...items.values()].sort((a,b)=>a.n-b.n).map(r=>`<div class="r-hint" style="white-space:pre-wrap;margin-${r.sender===peer?'right':'left'}:12%"><div class="r-quiet">${esc(display(r.sender))} · ${stamp(r.at)}</div>${esc(r.body)}</div>`).join('')||'Пока сообщений нет';
+        if(before)box.scrollTop+=box.scrollHeight-old;else if(bottom||body)box.scrollTop=box.scrollHeight;
+        if(body&&input.value===body)input.value='';
+        d.querySelector('.r-notice').textContent='';
+      }catch(e){d.querySelector('.r-notice').textContent=e.message;}
+      finally{pending=false;}
+    }
+    older.onclick=()=>update(undefined,Math.min(...items.keys()));
+    d.querySelector('form').onsubmit=e=>{e.preventDefault();if(input.value.trim())update(input.value);};
+    const timer=setInterval(()=>{if(!document.hidden)update();},5000);
+    d.addEventListener('close',()=>clearInterval(timer),{once:true});update();
   }
   async function readFile(file){
     if(!canAssign())return;
@@ -338,6 +361,7 @@ Radar.team=(()=>{
     if('workspace' in x)return goTab('w');
     if(!enabled)return;
     if('enter' in x)return job(()=>enter(x.enter));
+    if('chat' in x)return chat();
     if('refresh' in x||'retry' in x)return job(refresh);
     if('local' in x)return job(()=>local());
     if('draft' in x)return modal('Не удалось сохранить правки',`<p>Скопируй важный текст перед обновлением и сверь его с текущей версией карточки.</p><textarea class="r-input" readonly rows="9">${esc(rejected||'')}</textarea>`);
@@ -376,6 +400,6 @@ Radar.team=(()=>{
     Radar.on('tab',k=>{if(k==='w'&&active)follow();});
     window.addEventListener('pageshow',e=>{if(e.persisted&&active)location.reload();});
   }
-  return {init,enabled,canEdit,canAdd,canAssign,canExport:canAssign,workspaceId,display,assignees,author,persist,
+  return {managerId:()=>active?.members.find(p=>p.role==="manager")?.id,init,enabled,canEdit,canAdd,canAssign,canExport:canAssign,workspaceId,display,assignees,author,persist,
     refresh,local,get id(){return active?.team||'';},get role(){return active?.role||'';},get issue(){return issue;}};
 })();

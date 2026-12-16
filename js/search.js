@@ -154,6 +154,7 @@ Radar.search=(()=>{
     const address=(row.estimated?'≈ ':'')+[row.city||scanCurrent.city,row.kind||row.niche,(row.building?'Здание · ':'')+(row.addr||(row.point?'Без адреса · есть координаты':''))].filter(Boolean).join(' · ');
     const links=orderedLinks(row).flatMap(([k,a])=>a.map(u=>scanLink(k,u))).join('');
     const existing=saved(row),seen=viewedAt(row),id=esc(row.id);
+    const delegate=Radar.team?.canAssign()&&Radar.team.assignees().find(([key])=>key===Radar.team.managerId());
     const badge=Radar.people.badge(row);
     const fresh=Object.values(row.contacts).flat().some(isNew);
     const site=scanSiteLabel(row)+(domainHint(row)&&!scanReview(row)?' · проверь '+domainHint(row):'')+(row.landing?' · онлайн-запись':'');
@@ -176,6 +177,7 @@ Radar.search=(()=>{
        ${links?'<button class="g copyLinks" data-copy-links="'+id+'">'+icon('Copy',14)+' Копировать</button>':''}
      </div>
      <div class="scan-row-actions">
+       ${!existing&&delegate?'<button class="g" data-delegate="'+esc(delegate[0])+'">Менеджеру</button>':''}
        ${existing?'<button class="g" data-gotolead="'+esc(existing.id)+'">В CRM ↗</button>':'<button class="b" data-scanadd="'+id+'">+ В лиды</button>'}
        <button class="g" data-scanverify="${id}">${scanReview(row)==='no-site'?'✓ Проверено':'Проверить сайт'}</button>
        <div class="r-line">${src?'<a class="scan-maplink" target="_blank" rel="noopener noreferrer" href="'+esc(src)+'">'+(src.startsWith('https://www.wikidata.org/')?'Wikidata':row.external?'Источник':'OSM')+icon('ArrowUpRight',14)+'</a>':''}
@@ -274,7 +276,7 @@ Radar.search=(()=>{
       note:[scanSiteLabel(row)+'.',row.building?'Здание':'',row.addr,sources.join(' '),Radar.people.note(row)].filter(Boolean).join(' '),
       st:'new',created:Date.now()});
   }
-  async function addRows(rows,batch=false){
+  async function addRows(rows,batch=false,assign=false){
     if(Radar.team&&!Radar.team.canAdd())return toast('Эта CRM доступна только для чтения');
     if(Radar.store.inTeam()&&rows.length>250)return toast('Выбери до 250 компаний для одной операции в общей базе');
     if(!rows.length)return;
@@ -287,6 +289,7 @@ Radar.search=(()=>{
       if(key)entities.add(key);
       for(const u of links)known.add(u);
       for(const id of keysFor(row))sourceIds.add(id);
+      if(assign)l.assignee=Radar.team.assignees().find(([id])=>id===assign)?.[0]||"";
       additions.push(l);accepted.push(row);
       log(l,'Добавлено из поиска · '+l.source);
     }
@@ -504,6 +507,7 @@ Radar.search=(()=>{
     if(!row)return;
     if(proof)return Radar.people.show(row);
     if(scanverify)return scanSetReview(scanverify);
+    if(b.dataset.delegate)return addRows([row],false,b.dataset.delegate);
     if(scanadd)return addRows([row]);
     if(seen){mark(row,!viewedAt(row));scanRender();return;}
     if(b.tagName==='A'){

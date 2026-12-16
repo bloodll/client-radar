@@ -46,6 +46,8 @@ function service(db,identity){
   }
   async function invite(ctx,input){
     allowed(ctx.role==='owner');
+    allowed(input.role==='manager');
+    check((await members(ctx.team)).length===1,'Менеджер уже подключён.');
     const email=text(input.email,320).toLowerCase(), r=role(input.role);
     check(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)&&email!==identity.email,'Нужна почта другого аккаунта ChatGPT.');
     const count=await first("SELECT COUNT(*) AS n FROM invitations WHERE team=? AND state='pending' AND expires>?",ctx.team,now);
@@ -53,7 +55,7 @@ function service(db,identity){
     const token=hex(crypto.getRandomValues(new Uint8Array(32))), tokenHash=await digest(token), invite=uid();
     const recipient=await digest(ctx.team+'|'+email),expires=now+48*3600*1000;
     const result=await mutation(ctx,'invite',r==='manager'?'Создано приглашение менеджера':'Создано приглашение для просмотра',(guarded,g)=>[
-      guarded("UPDATE invitations SET state='revoked' WHERE team=? AND recipient=? AND state='pending' AND "+g,ctx.team,recipient),
+      guarded("UPDATE invitations SET state='revoked' WHERE team=? AND state='pending' AND "+g,ctx.team),
       guarded("INSERT INTO invitations(id,team,token,recipient,role,expires,created,state) SELECT ?,?,?,?,?,?,?,'pending' WHERE "+g,invite,ctx.team,tokenHash,recipient,r,expires,now)
     ]);
     return {...result,invite,token,expires};
@@ -65,7 +67,7 @@ function service(db,identity){
     check(row&&identity.email&&row.recipient===await digest(row.team+'|'+identity.email),bad,'invite',403);
     check(!await first('SELECT 1 FROM members WHERE team=? AND person=?',row.team,user.id),'Ты уже в этой команде.');
     const list=await members(row.team);
-    check(list.length<100,'В команде уже 100 участников.');
+    check(list.length===1&&row.role==='manager','В команде только два места.');
     const result=await mutation({...row,user},'join','Участник принял приглашение',(guarded,g)=>[
       guarded("UPDATE invitations SET state='used' WHERE id=? AND "+g,row.id),
       guarded('INSERT INTO members(team,person,role,joined) SELECT ?,?,?,? WHERE '+g,row.team,user.id,row.role,now)
@@ -193,7 +195,20 @@ function service(db,identity){
     if(input.op==='sync')return read(ctx,input);
     if(input.op==='save')return save(ctx,input);
     if(input.op==='invite')return invite(ctx,input);
-    if(['role','remove','revoke'].includes(input.op))return access(ctx,input);
+    if(input.op==='chat'){
+      const peer=(await members(ctx.team)).find(p=>p.id!==user.id);
+      allowed(peer&&ctx.role!=='viewer'&&peer.role!=='viewer');
+      check(input.peer===peer.id,'Участник изменился. Обнови команду.');
+      if(input.body!==undefined){
+        check(typeof input.body==='string'&&input.body.trim()&&input.body.length<=2000,'Введите до 2000 символов.');
+        const r=await stmt('INSERT INTO chat(team,sender,peer,body,at) SELECT ?,?,?,?,? WHERE EXISTS(SELECT 1 FROM teams WHERE id=? AND version=?)',ctx.team,user.id,peer.id,input.body.trim(),now,ctx.team,ctx.version).run();
+        current(r.meta.changes===1);
+      }
+      const rows=await all('SELECT n,sender,at,body FROM chat WHERE team=? AND ((sender=? AND peer=?) OR (sender=? AND peer=?)) AND n<? ORDER BY n DESC LIMIT 100',ctx.team,user.id,peer.id,peer.id,user.id,int(input.before??9e15));
+      current((await member(ctx.team,user)).version===ctx.version);
+      return {rows:rows.reverse()};
+    }
+    if(['remove','revoke'].includes(input.op))return access(ctx,input);
     throw new Problem(400,'op','Неизвестная команда.');
   }
   return {handle};
