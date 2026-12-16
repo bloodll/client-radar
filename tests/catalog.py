@@ -50,6 +50,7 @@ with sync_playwright() as pw:
         csv=download.value.path().read_text()
         assert 'Телефон' in csv and 'tel:+7' in csv and city in csv
         page.evaluate("document.querySelector('[data-scanadd]').click()")
+        page.evaluate('Radar.store.flush()')
         page.reload(wait_until='domcontentloaded')
         page.evaluate('startupReady')
         assert page.input_value("#scanPriority")=="vk"
