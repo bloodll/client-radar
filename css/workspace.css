@@ -307,3 +307,11 @@ body .r-menuitem{justify-content:flex-start;display:flex;align-items:center;text
 .r-pick-list{display:grid;gap:7px;max-height:32dvh;overflow:auto}
 .r-pick-list label{overflow-wrap:anywhere;min-width:0}
 @media(max-width:620px){#teamBar .r-line{gap:5px}#teamBar .g{font-size:13px}}
+
+/* Catalog provenance and quick access */
+.r-record-date{display:block;color:var(--mu);font-size:12px;line-height:1.55;margin-top:3px;overflow-wrap:anywhere}
+#scanner #recency{min-width:170px;max-width:100%;text-overflow:ellipsis}
+#findVets{display:inline-flex;align-items:center;gap:6px;color:var(--ac);font-weight:650}
+@media(max-width:620px){#scanner #recency{width:100%;font-size:14px}}
+.r-hidden-company{justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bd);overflow-wrap:anywhere}
+.r-hidden-company>div{flex:1;min-width:145px;font-size:13px}

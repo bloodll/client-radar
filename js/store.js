@@ -323,7 +323,7 @@ Radar.store=(()=>{
       research:arr(w.research).filter(r=>r&&typeof r.id==='string'&&r.id.startsWith('local:')&&time(r.at)).map(r=>({id:r.id,at:time(r.at),text:plain(r.text,2000000),facts:plain(r.facts,16000),proposal:plain(r.proposal,150000)})),
       towns:arr(w.towns).map(t=>resolveCity(t)).filter(Boolean),priority:['social','none','tg','wa','vk'].includes(w.priority)?w.priority:'social',
       goal:Math.max(1,Math.floor(+w.monthlyGoal||10)),revenue:formatMoney(w.monthlyRevenue),
-      sites:Object.fromEntries(Object.entries(w.sites||{}).filter(([,v])=>['site','no-site'].includes(v))),
+      sites:Object.fromEntries(Object.entries(w.sites||{}).filter(([,v])=>['site','no-site','closed'].includes(v))),
       reviewTimes:Object.fromEntries(Object.entries(w.reviewTimes||{}).filter(([,v])=>time(v))),
       cities:arr(w.cities).filter(x=>x?.niche&&x.city&&validateRow(x.row)).map(x=>({city:plain(x.city),niche:plain(x.niche),row:validateRow(x.row),at:time(x.at)})),
       excluded:arr(w.excluded).filter(p=>Array.isArray(p)&&typeof p[0]==='string'&&time(p[1])),

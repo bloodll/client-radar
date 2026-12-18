@@ -27,8 +27,10 @@ def track(db, previous, current, previous_places):
         db['stats']['changes']=info
     db['stats']['recentLinks']=len(db['contactAdded'])
 
-def validate(db, previous, current):
+def validate(db, previous, current, *, rebase=False):
     if not previous or not current:raise ValueError('Empty contact snapshot')
+    if not rebase and len(current)<len(previous)*.95:
+        raise ValueError('Unusual contact loss')
     links={s for group in current.values() for s in group}
     if db['stats']['uniqueLinks']!=len(links) or len(current)!=db['stats']['contacts']:
         raise ValueError('Contact statistics mismatch')
@@ -39,7 +41,7 @@ def validate(db, previous, current):
     for prefix in PREFIXES.values():
         old={s for group in previous.values() for s in group if s.startswith(prefix)}
         new={s for s in links if s.startswith(prefix)}
-        if len(old)>50 and len(old & new)<.9*len(old):
+        if not rebase and len(old)>50 and len(old & new)<.9*len(old):
             raise ValueError('Large contact loss for '+prefix)
     if not set(db['contactAdded']).issubset(links):
         raise ValueError('Orphan contact timestamps')

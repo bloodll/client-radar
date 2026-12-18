@@ -23,9 +23,10 @@ def check(browser,width):
     expected=ev('Radar.people.publishedIds')
     ids=ev("scanVisible().map(x=>x.id)")
     assert set(ids)<=set(expected)
-    # Published evidence expires even on old releases.
-    if ev('Date.now()>=Date.UTC(2026,11,15)&&Date.now()<Date.UTC(2027,2,15)'):
-        assert 'node/6551067086' in ids,ids
+    # A role cannot restore a business excluded from the current catalog.
+    assert ev("scanVisible().every(r=>!r.snapshot||Object.hasOwn(directory.edited,r.id))")
+    if not ev('!!directory.edited["node/6551067086"]'):
+        assert 'node/6551067086' not in ids,ids
     if ids:
         p.locator('#scanResults').scroll_into_view_if_needed()
         capture('owners')

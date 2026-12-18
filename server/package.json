@@ -2,7 +2,7 @@
   "name": "client-radar-team",
   "private": true,
   "type": "module",
-  "version": "6.6.0",
+  "version": "6.7.0",
   "engines": {"node": ">=24"},
   "scripts": {
     "db:generate": "drizzle-kit generate",

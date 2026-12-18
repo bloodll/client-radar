@@ -57,7 +57,8 @@ with sync_playwright() as pw:
         assert page.evaluate("city=>leads.some(l=>l.source.includes(city)&&l.contact.includes('tel:+7'))&&scanCurrent.national",city)
         if width==1440:
             counts=page.evaluate('directions.map(n=>nationalResult(n).total)')
-            assert len(counts)==30 and min(counts)>0
+            assert len(counts)>=34 and min(counts)>0
+            assert page.evaluate("directions.includes('Ветклиники') && directions.every(n=>OF[n.toLowerCase()] && OF[n.toLowerCase()]!=='undefined')")
             print('National results by niche',counts)
         page.evaluate("document.querySelector('[data-t=s]').click()")
         page.locator('[data-all-channel=tg]').click()

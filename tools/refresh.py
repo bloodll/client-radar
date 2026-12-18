@@ -1,15 +1,36 @@
 """Refresh published contacts for known and newly discovered Radar OSM IDs. Run from repository root."""
 import argparse, base64, gzip, json, re, subprocess, tempfile
 from pathlib import Path
-from collections import Counter
 import osmium as osm
-from discover import discover
-from changes import track, validate
-from expand import add_region, classify, Geography
+from discover import discover, tagged
+from quality import extra, Evidence
+from curate import record_conflicts, curate
+from expand import add_region, Geography, split_vets, remember_ambiguous
 
 ROOT = 'https://download.openstreetmap.fr/extracts/russia/'
 INDEX = Path('index.html')
 URLS = Path('tools/osm-regions.txt').read_text().splitlines()
+
+
+def pack_places(db):
+    """Keep long Overture identifiers only once across the four date/source maps."""
+    meta={}
+    for key,provider in db.pop('providers',{}).items():
+        stamp=db['newDates'].pop(key)
+        added=db['added'].pop(key,'')
+        info=[provider,db['edited'].pop(key)]
+        if added!=stamp:info.append(added)
+        meta[key]=info
+    db['placesInfo']=meta
+
+
+def unpack_places(db):
+    for key,info in db.pop('placesInfo',{}).items():
+        db.setdefault('providers',{})[key]=info[0]
+        db['edited'][key]=info[1]
+        db['newDates'][key]=db['placesSource']['release']
+        added=info[2] if len(info)>2 else db['newDates'][key]
+        if added:db['added'][key]=added
 
 
 def records(db, kinds):
@@ -20,28 +41,12 @@ def records(db, kinds):
                     yield city, row
 
 
-def extra(tags):
-    result = set()
-    for field in ('phone','contact:phone','mobile','contact:mobile','email','contact:email'):
-        for value in re.split('[;,\\n]', tags.get(field,'')):
-            value = value.strip()
-            if field.endswith('email'):
-                value = value.removeprefix('mailto:').lower()
-                if re.fullmatch(r'[a-z0-9._+-]{1,64}@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,24}',value) and '..' not in value and not value.endswith(('@example.com','@example.ru')):
-                    result.add('mailto:'+value)
-            else:
-                number = re.sub(r'[\s().-]','',value)
-                if re.fullmatch(r'(?:\+?7|8)[3489][0-9]{9}',number) and len(set(number[-7:]))>1:
-                    result.add('tel:+7'+number[-10:])
-    return sorted(result)
-
-
 def extract(path, ids, filt):
     result = {}
     for obj in osm.FileProcessor(str(path)).with_filter(filt):
         key = {'n':'node','w':'way','r':'relation'}[obj.type_str()]+'/'+str(obj.id)
         if key in ids:
-            result[key] = dict(obj.tags)
+            result[key] = tagged(obj)
     return result
 
 
@@ -58,23 +63,38 @@ def read_source(url, ids, filt, cache):
             raise ValueError('Missing source date: '+url)
         tags = json.loads(path.with_suffix('.json').read_text()) if cache else extract(path,ids,filt)
         raw = json.loads((Path(cache).parent/'more'/path.with_suffix('.json').name).read_text()) if cache else discover(path)
+        if cache:
+            sidecar=Path(cache).parent/'dates'/path.with_suffix('.json').name
+            if sidecar.exists():
+                edits=json.loads(sidecar.read_bytes())
+                for k,t in tags.items():
+                    t['_radar_edited']=edits[k][0]
+                    t['_radar_version']=str(edits[k][1])
+                for k,_,_,t in raw:
+                    if k in edits:
+                        t['_radar_edited']=edits[k][0]
+                        t['_radar_version']=str(edits[k][1])
         return date,tags,raw
 
 
-def refresh(cache,check):
+def refresh(cache,check,places=None,telegram=None,output=INDEX):
     html = INDEX.read_text()
     match = re.search('id="radarData">([^<]+)</script>',html)
     db = json.loads(gzip.decompress(base64.b64decode(match[1])))
+    unpack_places(db)
     focus = json.loads(re.search('const focus=(.*);',html)[1])
     groups = focus['groups']
+    remember_ambiguous(db)
     db.setdefault('added',{})
     anchors=Geography()
     rows = list(records(db,set(sum(groups.values(),[]))))
-    ids = {row[0] for _,row in rows}
-    initial=set(ids)
+    initial={row[0] for _,row in rows}
+    ids={k for k in initial if not k.startswith('ov/')}
+    osm_initial=set(ids)
+    evidence=Evidence()
     previous={row[0]:row[6:] for _,row in rows if row[6:]}
     for city,row in rows:
-        if row[0] not in db['added']:anchors.put(row[3],row[4],city,1000)
+        if row[0] in ids and (row[0] not in db['added'] or not row[5]&8):anchors.put(row[3],row[4],city,1000)
     filt = None if cache else osm.filter.IdFilter(sorted(int(k.split('/')[1]) for k in ids))
     sources = {}
     dates = {}
@@ -83,6 +103,7 @@ def refresh(cache,check):
         dates[url] = date
         if cache:
             tags.update({k:t for k,_,_,t in raw if k in initial and k not in tags})
+        record_conflicts(evidence,raw)
         new=add_region(db,raw,focus,sources,ids,date,extra,anchors)
         for key,t in tags.items():
             if key in ids and (key not in sources or date>sources[key][0]):
@@ -92,56 +113,27 @@ def refresh(cache,check):
         assert sources and any(extra(t) for _,t in sources.values())
         print('OSM smoke test passed')
         return
-    rows = list(records(db,set(sum(groups.values(),[]))))
-    if len(initial.intersection(sources))<.98*len(initial) or min(dates.values()) < db['stats'].get('refreshStart',''):
+    split_vets(db, sources)
+    if len(osm_initial.intersection(sources))<.98*len(osm_initial) or min(dates.values()) < db['stats'].get('refreshStart',''):
         raise ValueError('Incomplete or older snapshot')
-    # Reuse the browser rules for sites, closed places and social links.
-    social = classify({k:t for k,(_,t) in sources.items()})
-    hidden = set()
-    by_id = {}
-    covered = set()
-    for city,row in rows:
-        key = row[0]
-        if key not in sources or social[key] is None:
-            hidden.add(key)
-            row[6:] = []
-            continue
-        date,tags = sources[key]
-        links = sorted(set(social[key]+extra(tags)))
-        row[6:] = links
-        db['newDates'][key] = date
-        if links:
-            covered.add(city)
-            by_id[key] = links
-    stats = db['stats']
-    if len(by_id)<stats['contacts']*.95:
-        raise ValueError('Unusual contact loss')
-    channels = Counter()
-    for links in by_id.values():
-        channels.update({s.split(':')[0] if not s.startswith('https:') else s.split('/')[2] for s in links})
-    db['hidden'] = sorted(hidden)
-    prefixes={'tg':'https://t.me/','wa':'https://wa.me/','vk':'https://vk.com/','phone':'tel:','email':'mailto:'}
-    stats['uniqueChannels']={k:len({url for links in by_id.values() for url in links if url.startswith(prefix)})
-                             for k,prefix in prefixes.items()}
-    stats.update(cities=len(db['cities']),places=len(ids-hidden),covered=len(covered),contacts=len(by_id),channels=dict(sorted(channels.items())),
-                 regions=len(dates),refreshStart=min(dates.values()),refreshEnd=max(dates.values()),
-                 uniqueLinks=len({s for links in by_id.values() for s in links}))
-    track(db, previous, by_id, initial)
-    validate(db, previous, by_id)
-    print(stats,'hidden',len(hidden))
+    curate(db,focus,sources,dates,anchors,evidence,places,telegram,initial,previous)
+    pack_places(db)
     packed = base64.b64encode(gzip.compress(json.dumps(db,ensure_ascii=False,separators=(',',':')).encode(),mtime=0)).decode()
     # Commit only a fully written, round-tripped snapshot. Earlier builds remain in Git.
-    scratch = INDEX.with_suffix('.next')
+    scratch = output.with_suffix('.next')
     scratch.write_text(html[:match.start(1)]+packed+html[match.end(1):])
     check_data = re.search('id="radarData">([^<]+)</script>',scratch.read_text())[1]
     if gzip.decompress(base64.b64decode(check_data)) != gzip.decompress(base64.b64decode(packed)):
         raise ValueError('Corrupt catalog')
-    scratch.replace(INDEX)
+    scratch.replace(output)
 
 
 if __name__=='__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--cache')
     parser.add_argument('--check',action='store_true')
+    parser.add_argument('--places',type=Path,help='Output directory from tools/overture.py')
+    parser.add_argument('--telegram',type=Path,help='Optional public channel checks in NDJSON')
+    parser.add_argument('--output',type=Path,default=INDEX)
     args = parser.parse_args()
-    refresh(args.cache,args.check)
+    refresh(args.cache,args.check,args.places,args.telegram,args.output)

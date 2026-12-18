@@ -114,7 +114,7 @@ Radar.people=(()=>{
     const ids=new Set([...reviews.keys(),...byId.keys()]);
     const rows=[],done=new Set();
     function take(r,city,niche) {
-      if(done.has(r.id)||hiddenOSM.has(r.id)||r.website||r.unknownSite||scanReview(r)==='site')return;
+      if(done.has(r.id)||hiddenOSM.has(r.id)||r.website||r.unknownSite||['site','closed'].includes(scanReview(r)))return;
       const row=restrict({...r,city,niche});
       if(!row)return;
       rows.push(row);done.add(row.id);

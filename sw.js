@@ -1,10 +1,10 @@
 /* Client Radar · public files only. Team pages never install this worker. */
 'use strict';
-const revision='660', prefix='client-radar-static:'+self.registration.scope+':';
+const revision='670', prefix='client-radar-static:'+self.registration.scope+':';
 const cacheName=prefix+revision;
 const absolute=p=>new URL(p,self.registration.scope).href;
 const staticFiles=[
-  'index.html','manifest.webmanifest','favicon.svg','icon-192.png','icon-512.png',
+  'index.html','manifest.webmanifest','favicon.svg','icon-192.png','icon-512.png','licenses/places.txt',
   'css/workspace.css?v='+revision,
   ...['runtime','evidence','search','store','crm','reports','advice','proposal','coach','audit','team','navigation']
     .map(js=>'js/'+js+'.js?v='+revision),

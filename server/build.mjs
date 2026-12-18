@@ -10,12 +10,12 @@ function add(prefix){
   for(const entry of fs.readdirSync(prefix,{withFileTypes:true})){
     const file=path.join(prefix,entry.name);
     if(entry.isDirectory()){add(file);continue;}
-    const type={'.html':'text/html; charset=utf-8','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8'}[path.extname(file)];
+    const type={'.html':'text/html; charset=utf-8','.txt':'text/plain; charset=utf-8','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8'}[path.extname(file)];
     if(!type||!entry.isFile())continue;
     let data=fs.readFileSync(file);
     if(file==='frontend/index.html'){
       let doc=data.toString('utf8').replace('<head>','<head>\n<meta name="radar-private" content="yes">\n<meta name="robots" content="noindex,nofollow">')
-        .replaceAll('?v=660','?v=pair1').replace('Клиент-радар — Violet Workspace','Клиент-радар · Команда').replace('Клиент-радар · личная CRM для веб-разработчика','Клиент-радар · Закрытая версия')
+        .replaceAll('?v=670','?v=pair2').replace('Клиент-радар — Violet Workspace','Клиент-радар · Команда').replace('Клиент-радар · личная CRM для веб-разработчика','Клиент-радар · Закрытая версия')
         .replace(/Лиды хранятся только в этом браузере\.[^<]+/,'В общей CRM карточки и комментарии хранятся на сервере.');
       if(!doc.includes('./js/team.js'))throw Error('Missing private client');
       data=Buffer.from(doc);

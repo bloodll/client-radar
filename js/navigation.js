@@ -118,6 +118,9 @@ Radar.nav=(()=>{
     $('#quickHelp').innerHTML=icon('CircleHelp',20);$('#quickHelp').onclick=guide;
     document.addEventListener('keydown',keydown);
     function url(){
+      if(location.hash==='#vet'){
+        goTab('s');openVets();return;
+      }
       if(location.hash==='#owners'){
         goTab('s');Radar.people.openOwners();return;
       }

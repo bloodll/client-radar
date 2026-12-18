@@ -6,8 +6,93 @@ Radar.search=(()=>{
   const selected=new Set(),viewed=new Map(),favorites=new Set(),folders=new Map();
   let currentPage=[], visible=[], observed=null, indexVersion=null;
   const index={sources:new Map(),ids:new Map(),companies:new Map(),contacts:new Map()};
+  const day=86400000;
+  function recordDate(row){
+    return directory?.edited?.[row.id]||row.edited||row.checkedAt||'';
+  }
+  function evidenceDate(row){
+    const [post,checked]=directory?.signals?.[row.id]||[];
+    return [post,checked,row.checkedAt].filter(Boolean).sort().at(-1)||'';
+  }
+  function relevantDate(row){
+    const changed=directory?.changesSeen?.[row.id]?.[0];
+    const edited=row.id.startsWith('ov/')?'':recordDate(row);
+    return [changed,edited,evidenceDate(row)].filter(Boolean).sort().at(-1)||'';
+  }
+  function inWindow(stamp,days){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(stamp))return false;
+    const age=Math.floor(Date.now()/day)-Date.parse(stamp)/day;
+    return age>=0&&age<=days;
+  }
+  function freshEnough(row,mode){
+    if(!row.external&&row.snapshot&&!inWindow(recordDate(row),365))return false;
+    if(mode==='opened')return inWindow(directory?.opened?.[row.id],365);
+    if(mode==='signal')return inWindow(recordDate(row),180)&&inWindow(evidenceDate(row),180);
+    if(mode==='appeared')return inWindow(recordDate(row),180)&&inWindow(directory?.changesSeen?.[row.id]?.[0],180)&&directory.changesSeen[row.id][1]==='new';
+    const stamp=recordDate(row);
+    // Manually imported lists are separate from the built-in catalog.
+    if(!stamp&&row.external&&!row.snapshot&&!scanCurrent?.packed)return true;
+    const days=Number(mode)||180;
+    return inWindow(stamp,days)&&(mode==='365'||inWindow(relevantDate(row),days));
+  }
+  // A downloaded catalog can outlive its snapshot. Use the same rolling
+  // cutoffs here and in search, while keeping the import audit intact.
+  function catalogWindow(){
+    const since=new Date().toISOString().slice(0,10);
+    if(directory.window?.asOf===since)return directory.window;
+    const all=new Set(),recent=new Set(),places=new Set(),activeKinds=new Set(Object.values(focus.groups).flat());
+    const stats={...directory.stats,asOf:since,contacts:0,vet:{contacts:0},strict:{contacts:0,vet:0},bySource:{osm:0,places:0}};
+    for(const [city,[,groups]] of Object.entries(directory.cities)){
+      for(const [kind,block] of Object.entries(groups)){
+        if(!activeKinds.has(kind))continue;
+        for(const record of block[5]){
+          const id=record[0];
+          if(record.length<=6||hiddenOSM.has(id)||!freshEnough({id},'365'))continue;
+          const strict=freshEnough({id},'180');
+          places.add(city);
+          stats.contacts++;
+          stats.bySource[id.startsWith('ov/')?'places':'osm']++;
+          if(strict)stats.strict.contacts++;
+          if(kind===VET_NICHE){
+            stats.vet.contacts++;
+            if(strict)stats.strict.vet++;
+          }
+          for(let i=6;i<record.length;i++){
+            all.add(record[i]);
+            if(strict)recent.add(record[i]);
+          }
+        }
+      }
+    }
+    const prefixes={...channelPrefixes,phone:'tel:',email:'mailto:'};
+    const counts=links=>{
+      const totals={tg:0,wa:0,vk:0,phone:0,email:0};
+      for(const link of links)for(const key in prefixes){
+        if(link.startsWith(prefixes[key])){totals[key]++;break;}
+      }
+      return totals;
+    };
+    stats.strict.channels=counts(recent);
+    stats.uniqueChannels=counts(all);
+    stats.covered=places.size;
+    directory.window=stats;
+    return stats;
+  }
+  function recordLine(row){
+    const stamp=recordDate(row),[post,checked]=directory?.signals?.[row.id]||[];
+    const change=directory?.changesSeen?.[row.id],opening=directory?.opened?.[row.id];
+    const parts=[];
+    if(stamp)parts.push((row.id.startsWith('ov/')?'Дата поставщика ':row.external?'Дата записи ':'Правка OSM ')+shortDate(stamp));
+    if(opening)parts.push('открытие '+shortDate(opening));
+    if(post)parts.push('пост '+shortDate(post));
+    if(checked)parts.push('проверка OSM '+shortDate(checked));
+    if(change)parts.push((change[1]==='new'?'новая в источнике ':'изменились контакты ')+shortDate(change[0]));
+    else if(row.id.startsWith('ov/')&&!post)parts.push('активность не подтверждена');
+    return parts.join(' · ')||'Дата записи неизвестна';
+  }
   function usable(row) {
-    return !row.unknownSite&&!row.website&&scanReview(row)!=='site'&&
+    return !(row.snapshot&&!row.external&&directory&&!directory.edited?.[row.id])&&
+      !row.unknownSite&&!row.website&&!['site','closed'].includes(scanReview(row))&&
       !knownSites.has(companyKey(row.city||scanCurrent?.city,row.niche||scanCurrent?.niche,row));
   }
   function contactKey(link){
@@ -40,7 +125,7 @@ Radar.search=(()=>{
     const company=identity(lead,lead.city);
     if(company)index.companies.set(company,lead);
     for(const u of [...(lead.sources||[]),...String(lead.note||'').match(/https?:\/\/[^\s,;]+/g)||[]]){
-      if(u.startsWith('https://www.openstreetmap.org/'))index.sources.set(u,lead);
+      if(u.startsWith('https://www.openstreetmap.org/')||u.startsWith('https://explore.overturemaps.org/'))index.sources.set(u,lead);
       index.sources.set(scanNorm(lead.name)+'|'+u,lead);
     }
   }
@@ -69,13 +154,14 @@ Radar.search=(()=>{
   function getFilters(){
     const filters={};
     for(const id of checks)filters[id]=$('#'+id).checked;
-    for(const id of ['scanFilter','scanPriority','scanChannel','siteState'])filters[id]=$('#'+id).value;
+    for(const id of ['scanFilter','scanPriority','scanChannel','siteState','recency'])filters[id]=$('#'+id).value;
     return filters;
   }
   function clearFilters(){
     for(const id of checks)$('#'+id).checked=['scanOnly','uniqueLinks'].includes(id);
     $('#scanChannel').value=scanCurrent?.channel||'all';
     $('#siteState').value='any';
+    $('#recency').value='180';
     $('#scanFilter').value='';
     $('#ownersOnly').disabled=false;
     scanPage=0;
@@ -84,7 +170,7 @@ Radar.search=(()=>{
   function restoreFilters(f={}){
     clearFilters();
     for(const id of checks)if(typeof f[id]==='boolean')$('#'+id).checked=f[id];
-    for(const id of ['scanPriority','scanChannel','siteState']){
+    for(const id of ['scanPriority','scanChannel','siteState','recency']){
       const el=$('#'+id);
       if([...el.options].some(o=>o.value===f[id]))el.value=f[id];
     }
@@ -99,7 +185,7 @@ Radar.search=(()=>{
       else{viewed.delete(id);Radar.remove('viewed',id);}
     }
   }
-  function isNew(u){return !!directory?.contactAdded?.[u];}
+  function isNew(u){return inWindow(directory?.contactAdded?.[u],29);}
   function project(row,f=getFilters()) {
     if(f.hideViewed&&viewedAt(row)||f.exactTown&&row.estimated)return null;
     if(f.ownersOnly||scanCurrent?.ownerView){
@@ -124,9 +210,10 @@ Radar.search=(()=>{
     const proofSet=f.ownersOnly?new Set([...Radar.people.reviews.keys(),...Radar.people.publishedIds]):null;
     for(const raw of scanCurrent.rows){
       if(proofSet&&!keysFor(raw).some(id=>proofSet.has(id)))continue;
+      if(!freshEnough(raw,f.recency))continue;
       if(f.scanRecent&&!addedRecently(raw)||f.scanIndependent&&raw.brand||!usable(raw))continue;
       const verified=scanReview(raw)==='no-site';
-      if(f.siteState==='verified'&&!verified||f.siteState==='todo'&&verified||f.siteState==='domain'&&!domainHint(raw))continue;
+      if(f.siteState==='verified'&&!verified||f.siteState==='todo'&&verified)continue;
       if(f.scanFresh&&saved(raw))continue;
       let row=project(raw,f);
       if(!row)continue;
@@ -147,7 +234,8 @@ Radar.search=(()=>{
       if(f.scanPriority==='none')list.push(row);
       else buckets[priorityRank(row.contacts,f.scanPriority)].push(row);
     }
-    return f.scanPriority==='none'?list:buckets.flat();
+    const recentFirst=(a,b)=>f.recency==='365'?recordDate(b).localeCompare(recordDate(a)):relevantDate(b).localeCompare(relevantDate(a));
+    return f.scanPriority==='none'?list:buckets.flatMap(group=>group.sort(recentFirst));
   }
   function getRow(id){return results().find(r=>r.id===id);}
   function rowDetails(row){
@@ -165,8 +253,9 @@ Radar.search=(()=>{
       <label class="r-check r-selectrow"><input type="checkbox" data-select-row="${id}" aria-label="Выбрать ${esc(row.name)}" ${selected.has(row.id)?'checked':''}></label>
       <div class="r-company-copy"><b>${esc(row.name)}</b><small>${esc(address)}</small>
         <span class="scan-site">${esc(site)}</span>
+        <span class="r-record-date">${esc(recordLine(row))}</span>
         <div class="r-line r-flags">
-         ${addedRecently(row)?'<span class="r-badge">Новая карточка</span>':fresh?'<span class="r-badge">Новый контакт</span>':''}
+         ${addedRecently(row)?'<span class="r-badge">Недавно в Радаре</span>':fresh?'<span class="r-badge">Новый контакт в Радаре</span>':''}
          ${badge}
          <button class="r-linkbtn" data-proof="${id}">${icon('UserRoundCheck',15)} ${badge?'Роль и источник':'Проверить владельца'}</button>
          <button class="r-linkbtn r-quality" data-proof="${id}" title="${esc(quality.why)}">${esc(quality.label)}</button>
@@ -180,7 +269,7 @@ Radar.search=(()=>{
        ${!existing&&delegate?'<button class="g" data-delegate="'+esc(delegate[0])+'">Менеджеру</button>':''}
        ${existing?'<button class="g" data-gotolead="'+esc(existing.id)+'">В CRM ↗</button>':'<button class="b" data-scanadd="'+id+'">+ В лиды</button>'}
        <button class="g" data-scanverify="${id}">${scanReview(row)==='no-site'?'✓ Проверено':'Проверить сайт'}</button>
-       <div class="r-line">${src?'<a class="scan-maplink" target="_blank" rel="noopener noreferrer" href="'+esc(src)+'">'+(src.startsWith('https://www.wikidata.org/')?'Wikidata':row.external?'Источник':'OSM')+icon('ArrowUpRight',14)+'</a>':''}
+       <div class="r-line">${src?'<a class="scan-maplink" target="_blank" rel="noopener noreferrer" href="'+esc(src)+'">'+(src.startsWith('https://www.wikidata.org/')?'Wikidata':row.external?'Источник':row.id.startsWith('ov/')?'Overture':'OSM')+icon('ArrowUpRight',14)+'</a>':''}
         <button class="g r-icon r-seen" data-mark="${id}" title="${seen?'Просмотрено '+date(seen)+' · сбросить':'Отметить просмотренным'}" aria-label="${seen?'Сбросить просмотр':'Отметить просмотренным'}" aria-pressed="${!!seen}">${icon(seen?'EyeOff':'Eye')}</button>
        </div>
      </div></article>`;
@@ -217,6 +306,9 @@ Radar.search=(()=>{
     if(scanCurrent?.ownerView)$('#ownersOnly').checked=true;
     const f=getFilters();
     visible=results();
+    const hidden=Object.values(scanReviews).filter(v=>v==='site'||v==='closed').length;
+    $('#hiddenLocal').hidden=!hidden;
+    $('#hiddenLocal').textContent='Скрытые компании · '+hidden;
     if(selected.size){
       const ids=new Set(visible.map(r=>r.id));
       for(const id of selected)if(!ids.has(id))selected.delete(id);
@@ -255,9 +347,10 @@ Radar.search=(()=>{
     const body=picked(true).map(r=>[r.name,r.city||scanCurrent.city,r.niche||scanCurrent.niche,(r.building?'Здание · ':'')+(r.addr||''),
       ...['tg','wa','vk','phone','email'].map(k=>(r.contacts[k]||[]).join(' ')),scanRowSources(r).join(' '),scanSiteLabel(r),
       Radar.people.note(r)||'Роль не установлена',confidence(r).label,r.estimated?'Да':'Нет',r.snapshot||'',
-      date(viewedAt(r)),date(reviewedAt(r)),Object.values(r.contacts).flat().filter(isNew).join(' ')]);
+      date(viewedAt(r)),date(reviewedAt(r)),Object.values(r.contacts).flat().filter(isNew).join(' '),
+      recordDate(r),relevantDate(r),directory?.opened?.[r.id]||'',directory?.providers?.[r.id]||(r.external?'Импорт':'OpenStreetMap')]);
     if(!body.length)return toast('Список пуст. Проверь фильтры.');
-    const header=['Компания','Город','Ниша','Адрес','Telegram','WhatsApp','VK','Телефон','Email','Источник','Статус сайта','Проверка роли','Данные адреса','Приблизительный город','Выгрузка','Просмотр','Проверка сайта','Новые контакты'];
+    const header=['Компания','Город','Ниша','Адрес','Telegram','WhatsApp','VK','Телефон','Email','Источник','Статус сайта','Проверка роли','Данные адреса','Приблизительный город','Выгрузка','Просмотр','Проверка сайта','Новые контакты','Дата записи','Последнее подтверждение или изменение','Дата открытия','Поставщик данных'];
     downloadFile('radar-scan-'+today()+'.csv',Radar.csv([header,...body]),'text/csv;charset=utf-8');
   }
   function reviewedAt(r){return Math.max(0,...keysFor(r).map(k=>Number(reviewTimes[k])||0));}
@@ -269,11 +362,11 @@ Radar.search=(()=>{
   function resetReviews(){reviewTimes={};LS.set('radar-check-times',{});}
   function fromRow(row){
     const city=row.city||scanCurrent.city, sources=scanRowSources(row).filter(Radar.safeURL);
-    const origin=row.sourceUrl?.startsWith('https://www.wikidata.org/')?'Wikidata':row.external?'Публичная карточка':'OpenStreetMap';
+    const origin=row.sourceUrl?.startsWith('https://www.wikidata.org/')?'Wikidata':row.external?'Публичная карточка':row.id.startsWith('ov/')?'Overture Maps':'OpenStreetMap';
     return norm({id:Radar.uid(),name:row.name,city,addr:row.addr,source:origin+' · '+city,sources,catalogIds:keysFor(row),
       niche:row.niche||scanCurrent.niche,contact:orderedLinks(row).flatMap(([,a])=>a).join(', '),
       siteCheck:scanReview(row),siteChecked:reviewedAt(row),proofs:Radar.people.proofs(row),
-      note:[scanSiteLabel(row)+'.',row.building?'Здание':'',row.addr,sources.join(' '),Radar.people.note(row)].filter(Boolean).join(' '),
+      note:[scanSiteLabel(row)+'.',recordLine(row),row.building?'Здание':'',row.addr,sources.join(' '),Radar.people.note(row)].filter(Boolean).join(' '),
       st:'new',created:Date.now()});
   }
   async function addRows(rows,batch=false,assign=false){
@@ -521,21 +614,27 @@ Radar.search=(()=>{
     }
   }
   function details(){
-    const stats=directory?.stats;
-    if(!stats)return;
+    if(!directory)return;
+    const stats=catalogWindow();
     const change=stats.changes, kinds={tg:'Telegram',vk:'VK',wa:'WhatsApp',phone:'Телефон',email:'Почта'};
     modal('О каталоге',`<div class="r-stack">
-      <div><h3>${fmtN(stats.contacts)} карточек с контактами</h3><p class="r-quiet">Выгрузки ${shortDate(stats.refreshStart)} – ${shortDate(stats.refreshEnd)} · ${stats.regions} региональных файлов · ${fmtN(stats.covered)} населённых пунктов с контактами</p></div>
-      <div class="r-grid">${Object.entries(kinds).map(([k,name])=>`<div class="r-hint"><b>${name} · ${fmtN(stats.uniqueChannels[k])}</b><div class="r-quiet">+${fmtN(change?.byChannel[k])} при последнем изменении</div></div>`).join('')}</div>
-      <p>Появилось карточек · ${fmtN(change?.places)}. Новых ссылок и адресов за 30 дней к дате среза · ${fmtN(stats.recentLinks)}.</p>
-      <div class="r-help">Ссылки считаются один раз на всю базу OSM. У компании может быть несколько ссылок, у филиалов один номер. Указанная дата относится к выгрузке. Контакт может устареть, вести на канал или общую страницу. Отсутствие сайта в источнике проверь вручную.</div>
-      <div class="r-help">Метка «≈» означает, что город определён по близости. Для точной выборки включи «Без приблизительных городов».</div>
-      <a class="r-link" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© Участники OpenStreetMap · ODbL 1.0 ↗</a></div>`);
+      <div><h3>Карточки с контактами за год · ${fmtN(stats.contacts)}</h3>
+      <p class="r-quiet">Населённых пунктов · ${fmtN(stats.covered)}. Направлений · ${directions.length}. На ${shortDate(stats.asOf)}.</p>
+      <p>Ветклиники · ${fmtN(stats.vet.contacts)} с контактами. В отдельную категорию входят клиники и веткабинеты.</p></div>
+      <div class="r-grid">${Object.entries(kinds).map(([k,name])=>`<div class="r-hint"><b>${name} · ${fmtN(stats.uniqueChannels[k])}</b><div class="r-quiet">+${fmtN(change?.byChannel[k])} новых при обновлении</div></div>`).join('')}</div>
+      <p>Добавлено карточек с контактами · ${fmtN(change?.gained)}. Выбыло · ${fmtN(change?.lost)}. Одинаковые номера и ссылки считаются один раз.</p>
+      <h3>Как проверяем</h3><div class="r-help">Из встроенной базы исключаем записи старше года, закрытые точки, сайты и лендинги в источниках, корпоративную почту и совпадения с такими карточками по контактам или названию рядом. Сайт может быть указан в другом месте. Перед обращением нажми «Проверить сайт».</div>
+      <div class="r-help">В строгой выдаче учитываем правки OSM, даты проверки на месте и свежие посты. Для Overture также ищем появление записи или изменение контактов по сравнению с октябрём и ноябрём. В режиме «До года» учитываем и дату поставщика, которая может быть массовой.</div>
+      <div class="r-help">Новая запись в источнике не означает, что компания недавно открылась. Для этого есть отдельный фильтр по дате открытия. Метка «≈» означает, что город определён приблизительно.</div>
+      <div class="r-help">OpenStreetMap · ${fmtN(stats.bySource.osm)} карточек с контактами · ${stats.regions} региональных файлов за ${shortDate(stats.refreshStart)} – ${shortDate(stats.refreshEnd)}.<br>Overture Maps · ${fmtN(stats.bySource.places)} карточек с контактами · выгрузка ${shortDate(directory.placesSource.release)}.</div>
+      <a class="r-link" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© Участники OpenStreetMap · ODbL 1.0 ↗</a>
+      <a class="r-link" href="./licenses/places.txt" target="_blank" rel="noopener noreferrer">Overture Maps · правообладатели и лицензии ↗</a></div>`);
   }
   async function init(){
     reviewTimes=LS.get('radar-check-times',{})||{};
     const fav=LS.get('radar-favorite-towns',[]);
     if(Array.isArray(fav))for(const city of fav)if(typeof city==='string')favorites.add(city);
+    $('#findVets').innerHTML=icon('PawPrint',16)+' Ветклиники';
     $('#chooseCities').innerHTML=icon('MapPinned')+' Несколько городов';
     $('#ownerDirectory').innerHTML=icon('BadgeCheck')+' Только владельцы';
     $('#chooseCities').onclick=cityPicker;
@@ -579,5 +678,5 @@ Radar.search=(()=>{
   }
   return {init,render,results,saved,project,mark,viewedAt,selected,reviewedAt,stampReview,resetReviews,
     exportRows,clearFilters,restoreFilters,getFilters,getRow,runMulti,multiResult,leadKeys,contactKey,
-    openFolder,showFolders,folders,cityPicker,confidence,fromRow,details};
+    openFolder,showFolders,folders,cityPicker,confidence,fromRow,details,catalogWindow,inWindow};
 })();
